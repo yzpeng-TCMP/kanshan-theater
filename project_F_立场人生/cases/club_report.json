@@ -2,6 +2,7 @@
   "id": "club_report",
   "title": "投诉还没核实，社团该不该先撤下被投诉者的领队职责？",
   "fictional": true,
+  "fictional_note": "人物、时间、投诉、群消息和活动均为虚构演练。",
   "event": {
     "name": "社团迎新活动",
     "starts_at": "明晚 19:00",
@@ -148,6 +149,57 @@
       ]
     }
   ],
+  "sources": {
+    "question": {
+      "title": null,
+      "url": null,
+      "status": "pending",
+      "note": "首演用的知乎原问题与两条答主观点仍在核对，接入后在此填写作者、直达链接与短转述。"
+    },
+    "answers": [
+      {
+        "id": "answer_participation",
+        "topic": "核查期间怎样保障当事人继续参与",
+        "author": null,
+        "url": null,
+        "quote": null,
+        "supports": "对应「保留领队、相关联络改走独立渠道」里先处理参与需求的那条理由。",
+        "status": "pending"
+      },
+      {
+        "id": "answer_public_vs_finding",
+        "topic": "为什么公开信息与核查结论需要区分",
+        "author": null,
+        "url": null,
+        "quote": null,
+        "supports": "对应复盘里「公告能确认什么」与「核查结论」需要分开的那条理由。",
+        "status": "pending"
+      }
+    ],
+    "references": [
+      {
+        "id": "zhihu_court_terms",
+        "label": "知乎《众裁规范》第 3.1 节",
+        "url": "https://www.zhihu.com/court/terms",
+        "supports": "对不确定的内容核对上下文，无法判断时可以弃权；适用范围是知乎众裁。",
+        "status": "verified"
+      },
+      {
+        "id": "rhul_byelaw",
+        "label": "Royal Holloway 学生会纪律程序第 5–6 节",
+        "url": "https://www.su.rhul.ac.uk/pageassets/union/governance/constitution/RHSU-Byelaw-L-June2022.pdf#page=3",
+        "supports": "分别规定核查期间的暂时措施与调查后的结论；适用范围为该学生会。",
+        "status": "verified"
+      },
+      {
+        "id": "cuhk_procedure",
+        "label": "香港中文大学《处理歧视投诉程序》",
+        "url": "https://srsdo.cuhk.edu.hk/our-srsd-approach/wp-content/uploads/Procedures-for-Handling-Discrimination-Complaints.pdf#page=2",
+        "supports": "保密、保护各方隐私并给予回应机会；适用范围为该校程序。",
+        "status": "verified"
+      }
+    ]
+  },
   "reflection": {
     "question": "换位之后，这个人为什么为难？群里目前能确认什么？",
     "followups": [

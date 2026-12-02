@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <p class="eyebrow">处理现场</p>
+  <h1>你现在是：{{ view.role }}</h1>
+  <p class="hint">本场安排：{{ view.rule.label }}</p>
+
+  <h2>你此刻知道的信息</h2>
+  <ul class="context-list">
+    {% for line in view.private_context %}<li>{{ line }}</li>{% endfor %}
+  </ul>
+
+  <div class="quote review-pending">
+    <span class="tag">你收到的情况</span>
+    <p>{{ view.review.text }}（待核实）</p>
+  </div>
+</section>
+
+<form method="post" action="{{ url_for('act') }}" class="card">
+  <h2>现场能做的两件事，你选一件</h2>
+
+  {% for action in view.actions %}
+  <label class="option">
+    <input type="radio" name="action_id" value="{{ action.id }}" required>
+    <span class="option-body"><span class="option-title">{{ action.label }}</span></span>
+  </label>
+  {% endfor %}
+
+  <label class="field">
+    <span>处置理由（可以留空）</span>
+    <textarea name="act_note" rows="2" maxlength="200" placeholder="为什么做这个决定？"></textarea>
+  </label>
+
+  <button type="submit" class="primary">就做这一件 →</button>
+</form>
+{% endblock %}

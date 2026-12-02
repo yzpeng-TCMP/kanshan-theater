@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <p class="eyebrow">演练设定 · {{ view.event.scene_time }}</p>
+  <h1>{{ view.title }}</h1>
+  <p class="lede">{{ view.event.setup }}</p>
+  <p class="chips">
+    <span class="chip">{{ view.event.name }}</span>
+    <span class="chip">{{ view.event.starts_at }}</span>
+  </p>
+</section>
+
+<section class="card">
+  <h2>群里现在看到什么</h2>
+  <div class="quote member-speculation">
+    <span class="tag">群成员猜测</span>
+    <p>{{ view.event.opening_message.text }}</p>
+  </div>
+  <div class="quote review-pending">
+    <span class="tag">核查状态</span>
+    <p>{{ view.review.text }}（待核实）</p>
+  </div>
+</section>
+
+<form method="post" action="{{ url_for('vote') }}" class="card">
+  <h2>你的第一票：本场怎么安排？</h2>
+  <p class="hint">两条规则都保留独立核查和私下联络渠道。你选的是本场活动的临时安排。</p>
+
+  {% for rule in view.rules %}
+  <label class="option">
+    <input type="radio" name="rule_id" value="{{ rule.id }}" required>
+    <span class="option-body">
+      <span class="option-title">{{ rule.label }}</span>
+      <span class="option-reason">{{ rule.reason }}</span>
+    </span>
+  </label>
+  {% endfor %}
+
+  <label class="field">
+    <span>用一句话写下你选它的理由（可以留空）</span>
+    <textarea name="vote_note" rows="2" maxlength="200" placeholder="例如：先保证明晚的活动有人负责。"></textarea>
+  </label>
+
+  <button type="submit" class="primary">用这条规则开始 →</button>
+</form>
+{% endblock %}
