@@ -1,0 +1,196 @@
+{
+  "id": "club_report",
+  "title": "投诉还没核实，社团该不该先撤下被投诉者的领队职责？",
+  "fictional": true,
+  "event": {
+    "name": "社团迎新活动",
+    "starts_at": "明晚 19:00",
+    "scene_time": "今晚 18:30",
+    "setup": "独立联络员收到一条有关活动联络边界的投诉。有一位副领队可以接手活动。明晚活动照常，两套安排都由独立联络员接收材料、协调分组，避免投诉人和领队直接联系。",
+    "review": {
+      "id": "review_status",
+      "status": "pending",
+      "text": "投诉已收到，具体情况仍待独立核实。"
+    },
+    "opening_message": {
+      "id": "opening_rumor",
+      "kind": "member_speculation",
+      "text": "听说明晚领队可能会换，这件事是不是已经有结论了？"
+    }
+  },
+  "rules": [
+    {
+      "id": "reassign",
+      "label": "临时更换本场领队",
+      "reason": "在独立核查期间，先让另一人负责本场活动，减少原有权责关系带来的参与压力。",
+      "role": "原领队",
+      "private_context": [
+        "你已收到这一场的岗位调整通知。副领队负责本场，也有权查看原先的活动清单。",
+        "布置岗可提前到场，和参与者分开工作。副领队暂时找不到第二名布置志愿者。"
+      ],
+      "public_notice": {
+        "id": "notice_reassign",
+        "kind": "club_notice",
+        "text": "明晚活动照常，改由副领队统筹本场。需要调整分组的成员可私下联系独立联络员。"
+      },
+      "public_reaction": {
+        "id": "reaction_reassign",
+        "kind": "member_speculation",
+        "text": "真的换领队了，所以投诉是已经查实了吗？"
+      },
+      "impact": {
+        "id": "roster_changed",
+        "person": "副领队",
+        "status": "confirmed",
+        "text": "副领队接手本场统筹，原领队本场离开统筹岗位。"
+      },
+      "actions": [
+        {
+          "id": "handoff_stay",
+          "label": "交接清单，留下做后台布置",
+          "impacts": [
+            {
+              "id": "handoff_received",
+              "person": "副领队",
+              "status": "confirmed",
+              "text": "副领队已收到活动清单，按新的分工统筹本场。"
+            },
+            {
+              "id": "setup_covered",
+              "person": "原领队",
+              "status": "confirmed",
+              "text": "原领队承担后台布置，与活动参与者分开工作。"
+            }
+          ]
+        },
+        {
+          "id": "handoff_exit",
+          "label": "交接清单，退出这一场",
+          "impacts": [
+            {
+              "id": "exit_handoff_received",
+              "person": "副领队",
+              "status": "confirmed",
+              "text": "副领队已收到活动清单，原领队退出本场。"
+            },
+            {
+              "id": "setup_unfilled",
+              "person": "副领队",
+              "status": "pending",
+              "text": "副领队需要再找一位布置志愿者，是否有人接手仍待确认。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "retain",
+      "label": "保留本场领队，相关联络改走独立渠道",
+      "reason": "保留原有分工，同时为相关者安排独立联络和分组，在核实前处理眼前的参与需求。",
+      "role": "提出投诉的成员",
+      "private_context": [
+        "你想参加明晚的活动，也希望避免和领队直接接触。",
+        "独立联络员可以私下接收换组申请。新组有无空位仍待确认。"
+      ],
+      "public_notice": {
+        "id": "notice_retain",
+        "kind": "club_notice",
+        "text": "明晚活动照常，原领队继续统筹本场。需要调整分组的成员可私下联系独立联络员。"
+      },
+      "public_reaction": {
+        "id": "reaction_retain",
+        "kind": "member_speculation",
+        "text": "领队照旧，是不是说明这事没人管？"
+      },
+      "impact": {
+        "id": "contact_rerouted",
+        "person": "独立联络员",
+        "status": "confirmed",
+        "text": "领队继续统筹，独立联络员接手与投诉相关的沟通及分组协调。"
+      },
+      "actions": [
+        {
+          "id": "request_regroup",
+          "label": "私下申请换组，等确认后继续参加",
+          "impacts": [
+            {
+              "id": "regroup_requested",
+              "person": "独立联络员",
+              "status": "sent",
+              "text": "联络员已收到申请，正在确认可替换的分组。"
+            },
+            {
+              "id": "regroup_pending",
+              "person": "提出投诉的成员",
+              "status": "pending",
+              "text": "当前报名仍保留，换组尚未确认。"
+            }
+          ]
+        },
+        {
+          "id": "withdraw_signup",
+          "label": "撤销本场报名，释放名额",
+          "impacts": [
+            {
+              "id": "signup_withdrawn",
+              "person": "提出投诉的成员",
+              "status": "confirmed",
+              "text": "本场报名已撤销，一个名额已释放。"
+            },
+            {
+              "id": "waitlist_notified",
+              "person": "第一位候补成员",
+              "status": "sent",
+              "text": "候补已收到名额通知，是否接受仍待确认。"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "reflection": {
+    "question": "换位之后，这个人为什么为难？群里目前能确认什么？",
+    "followups": [
+      {
+        "id": "changed_is_proven",
+        "rule_id": "reassign",
+        "evidence_ids": ["notice_reassign", "review_status"],
+        "question": "公告确认了哪一项安排？你在哪里看到核查结论？"
+      },
+      {
+        "id": "unchanged_is_inaction",
+        "rule_id": "retain",
+        "evidence_ids": ["notice_retain", "contact_rerouted"],
+        "question": "领队继续统筹。本局另有哪一项联络安排已经变了？"
+      },
+      {
+        "id": "regroup_is_confirmed",
+        "action_id": "request_regroup",
+        "evidence_ids": ["regroup_requested", "regroup_pending"],
+        "question": "联络员收到的是什么？新分组已经确认了吗？"
+      },
+      {
+        "id": "waitlist_is_accepted",
+        "action_id": "withdraw_signup",
+        "evidence_ids": ["signup_withdrawn", "waitlist_notified"],
+        "question": "名额已释放。候补收到通知之后，哪一步还要由候补决定？"
+      },
+      {
+        "id": "exit_is_proof",
+        "action_id": "handoff_exit",
+        "evidence_ids": ["exit_handoff_received", "review_status"],
+        "question": "退出影响了本场的哪一项分工？核查记录显示有结论了吗？"
+      },
+      {
+        "id": "what_can_be_known",
+        "evidence_ids": ["review_status"],
+        "question": "用一句话分别说明哪一项安排已经发生，以及还有哪一项需要核实。"
+      }
+    ],
+    "fallback_id": "what_can_be_known",
+    "variant": {
+      "added_notice_sentence": "本次岗位和联络安排限于本场，相关情况仍在独立核实。",
+      "question": "只在群公告补这一句。群成员现在能确定什么？原领队或报名者的下一步有没有改变？"
+    }
+  }
+}
