@@ -1,0 +1,222 @@
+{
+  "generated_at": "2026-12-02T17:37:26+08:00",
+  "script": "eval/isolation_check.py",
+  "environment": {
+    "set_id": "trend_cross",
+    "text": "A 到第 4 周才第一次超过 B。",
+    "model": "fake（ZJ_MODEL_FAKE=1，测试替身，不联网）",
+    "debug": true,
+    "groups": "目标 A/B × 候选顺序 AB/BA"
+  },
+  "checks": {
+    "server_started": {
+      "passed": true,
+      "detail": "测试服务已启动：http://127.0.0.1:52184（--debug + ZJ_MODEL_FAKE=1）"
+    },
+    "four_bodies_identical": {
+      "passed": true,
+      "detail": "四份 request.body 序列化逐字相同"
+    },
+    "body_is_fixed_schema_plus_script": {
+      "passed": true,
+      "detail": "body 键=['max_tokens', 'messages', 'model', 'stream', 'temperature']；user 消息=固定前缀 + 讲稿"
+    },
+    "body_has_no_target_order_or_identity": {
+      "passed": true,
+      "detail": "无揭晓标签/target 字段/order/slot/甲/乙"
+    },
+    "body_has_no_chart_series": {
+      "passed": true,
+      "detail": "正文不含任何一组数列"
+    },
+    "request_log_reset_each_time": {
+      "passed": true,
+      "detail": "reset 后每次 last_llm_request.log 长度=[1, 1, 1, 1]"
+    },
+    "same_model_endpoint_and_mode": {
+      "passed": true,
+      "detail": "url=http://fake.local/v1/chat/completions；mode_used=['online', 'online', 'online', 'online']"
+    },
+    "remaining_keys_consistent_after_slot_mapping": {
+      "passed": true,
+      "detail": "四次 remaining 映射回图 key：[('A',), ('A',), ('A',), ('A',)]"
+    },
+    "analysis_status_consistent": {
+      "passed": true,
+      "detail": "四次 status=['unique', 'unique', 'unique', 'unique']"
+    }
+  },
+  "conclusion": "PASS",
+  "requests": [
+    {
+      "target_key": "A",
+      "order": [
+        "A",
+        "B"
+      ],
+      "request": {
+        "url": "http://fake.local/v1/chat/completions",
+        "body": {
+          "model": "fake-model",
+          "messages": [
+            {
+              "role": "system",
+              "content": "你是一个「背对背讲图」练习的听众。你看不到任何图，只能读到讲者的一句话。\n请只把讲者明确说出的关系提取成固定事实，不要猜测、不要补充他没说的内容。\n\n输出要求：\n- 只输出一个 JSON 对象，不要输出解释、Markdown 或代码块。\n- 格式：{\"facts\":[{\"type\":\"...\",\"params\":{...},\"quote\":\"讲者原话中的连续片段\"}],\"unsupported\":[\"无法判断的片段\"]}\n- type 与 params 必须严格来自下面的固定定义；不合法或不确定就放进 unsupported。\n- 特别地：「A 比 B 高」这类没有时间范围的比较，放进 unsupported，不要猜。\n- 「两组每周都比上周多」属于 weekly_trend；「整体在上升」属于 trend；两者不要混。\n- 说「先升后降」属于 shape；单说「在上升」属于 trend。\n\n固定关系定义（只能使用这些 type，params 字段一个都不能多、不能少）：\n1. trend：整体首末周升降。params={\"groups\":\"both|A|B\",\"direction\":\"up|down\"}\n2. weekly_trend：每周都比上一周升/降。params={\"groups\":\"both|A|B\",\"direction\":\"up|down\"}\n3. start_lead：第 1 周谁更高。params={\"group\":\"A|B\"}\n4. always_lead：全程严格高于另一组。params={\"group\":\"A|B\"}\n5. first_lead_week：某组第一次严格超过另一组的周次。params={\"group\":\"A|B\",\"week\":1|2|3|4|5}\n6. shape：先升后降。params={\"groups\":\"both|A|B\",\"shape\":\"rise_then_fall\"}\n7. peak_week：某组最高值所在周。params={\"group\":\"A|B\",\"week\":1|2|3|4|5}\n8. peak_order：哪组更早达到最高值（严格早）。params={\"earlier\":\"A|B\"}\n9. peak_same：两组最高值在同一周。params={}\n10. gap_trend：两组差距（A-B）扩大/缩小。params={\"direction\":\"wider|narrower\"}\n11. change_compare：升降幅度谁更大。params={\"more\":\"A|B|same\",\"direction\":\"up|down\"}\n12. flat_week：某组在第 week 周与上一周持平。params={\"group\":\"A|B\",\"week\":2|3|4|5}"
+            },
+            {
+              "role": "user",
+              "content": "讲者原话：A 到第 4 周才第一次超过 B。"
+            }
+          ],
+          "temperature": 0,
+          "max_tokens": 600,
+          "stream": false
+        }
+      },
+      "body_sha256": "96e6fcd4d3d035d5c7cba4d118ee8b85af4279483e22487be5c08cff10a16b1e",
+      "user_text": "讲者原话：A 到第 4 周才第一次超过 B。"
+    },
+    {
+      "target_key": "A",
+      "order": [
+        "B",
+        "A"
+      ],
+      "request": {
+        "url": "http://fake.local/v1/chat/completions",
+        "body": {
+          "model": "fake-model",
+          "messages": [
+            {
+              "role": "system",
+              "content": "你是一个「背对背讲图」练习的听众。你看不到任何图，只能读到讲者的一句话。\n请只把讲者明确说出的关系提取成固定事实，不要猜测、不要补充他没说的内容。\n\n输出要求：\n- 只输出一个 JSON 对象，不要输出解释、Markdown 或代码块。\n- 格式：{\"facts\":[{\"type\":\"...\",\"params\":{...},\"quote\":\"讲者原话中的连续片段\"}],\"unsupported\":[\"无法判断的片段\"]}\n- type 与 params 必须严格来自下面的固定定义；不合法或不确定就放进 unsupported。\n- 特别地：「A 比 B 高」这类没有时间范围的比较，放进 unsupported，不要猜。\n- 「两组每周都比上周多」属于 weekly_trend；「整体在上升」属于 trend；两者不要混。\n- 说「先升后降」属于 shape；单说「在上升」属于 trend。\n\n固定关系定义（只能使用这些 type，params 字段一个都不能多、不能少）：\n1. trend：整体首末周升降。params={\"groups\":\"both|A|B\",\"direction\":\"up|down\"}\n2. weekly_trend：每周都比上一周升/降。params={\"groups\":\"both|A|B\",\"direction\":\"up|down\"}\n3. start_lead：第 1 周谁更高。params={\"group\":\"A|B\"}\n4. always_lead：全程严格高于另一组。params={\"group\":\"A|B\"}\n5. first_lead_week：某组第一次严格超过另一组的周次。params={\"group\":\"A|B\",\"week\":1|2|3|4|5}\n6. shape：先升后降。params={\"groups\":\"both|A|B\",\"shape\":\"rise_then_fall\"}\n7. peak_week：某组最高值所在周。params={\"group\":\"A|B\",\"week\":1|2|3|4|5}\n8. peak_order：哪组更早达到最高值（严格早）。params={\"earlier\":\"A|B\"}\n9. peak_same：两组最高值在同一周。params={}\n10. gap_trend：两组差距（A-B）扩大/缩小。params={\"direction\":\"wider|narrower\"}\n11. change_compare：升降幅度谁更大。params={\"more\":\"A|B|same\",\"direction\":\"up|down\"}\n12. flat_week：某组在第 week 周与上一周持平。params={\"group\":\"A|B\",\"week\":2|3|4|5}"
+            },
+            {
+              "role": "user",
+              "content": "讲者原话：A 到第 4 周才第一次超过 B。"
+            }
+          ],
+          "temperature": 0,
+          "max_tokens": 600,
+          "stream": false
+        }
+      },
+      "body_sha256": "96e6fcd4d3d035d5c7cba4d118ee8b85af4279483e22487be5c08cff10a16b1e",
+      "user_text": "讲者原话：A 到第 4 周才第一次超过 B。"
+    },
+    {
+      "target_key": "B",
+      "order": [
+        "A",
+        "B"
+      ],
+      "request": {
+        "url": "http://fake.local/v1/chat/completions",
+        "body": {
+          "model": "fake-model",
+          "messages": [
+            {
+              "role": "system",
+              "content": "你是一个「背对背讲图」练习的听众。你看不到任何图，只能读到讲者的一句话。\n请只把讲者明确说出的关系提取成固定事实，不要猜测、不要补充他没说的内容。\n\n输出要求：\n- 只输出一个 JSON 对象，不要输出解释、Markdown 或代码块。\n- 格式：{\"facts\":[{\"type\":\"...\",\"params\":{...},\"quote\":\"讲者原话中的连续片段\"}],\"unsupported\":[\"无法判断的片段\"]}\n- type 与 params 必须严格来自下面的固定定义；不合法或不确定就放进 unsupported。\n- 特别地：「A 比 B 高」这类没有时间范围的比较，放进 unsupported，不要猜。\n- 「两组每周都比上周多」属于 weekly_trend；「整体在上升」属于 trend；两者不要混。\n- 说「先升后降」属于 shape；单说「在上升」属于 trend。\n\n固定关系定义（只能使用这些 type，params 字段一个都不能多、不能少）：\n1. trend：整体首末周升降。params={\"groups\":\"both|A|B\",\"direction\":\"up|down\"}\n2. weekly_trend：每周都比上一周升/降。params={\"groups\":\"both|A|B\",\"direction\":\"up|down\"}\n3. start_lead：第 1 周谁更高。params={\"group\":\"A|B\"}\n4. always_lead：全程严格高于另一组。params={\"group\":\"A|B\"}\n5. first_lead_week：某组第一次严格超过另一组的周次。params={\"group\":\"A|B\",\"week\":1|2|3|4|5}\n6. shape：先升后降。params={\"groups\":\"both|A|B\",\"shape\":\"rise_then_fall\"}\n7. peak_week：某组最高值所在周。params={\"group\":\"A|B\",\"week\":1|2|3|4|5}\n8. peak_order：哪组更早达到最高值（严格早）。params={\"earlier\":\"A|B\"}\n9. peak_same：两组最高值在同一周。params={}\n10. gap_trend：两组差距（A-B）扩大/缩小。params={\"direction\":\"wider|narrower\"}\n11. change_compare：升降幅度谁更大。params={\"more\":\"A|B|same\",\"direction\":\"up|down\"}\n12. flat_week：某组在第 week 周与上一周持平。params={\"group\":\"A|B\",\"week\":2|3|4|5}"
+            },
+            {
+              "role": "user",
+              "content": "讲者原话：A 到第 4 周才第一次超过 B。"
+            }
+          ],
+          "temperature": 0,
+          "max_tokens": 600,
+          "stream": false
+        }
+      },
+      "body_sha256": "96e6fcd4d3d035d5c7cba4d118ee8b85af4279483e22487be5c08cff10a16b1e",
+      "user_text": "讲者原话：A 到第 4 周才第一次超过 B。"
+    },
+    {
+      "target_key": "B",
+      "order": [
+        "B",
+        "A"
+      ],
+      "request": {
+        "url": "http://fake.local/v1/chat/completions",
+        "body": {
+          "model": "fake-model",
+          "messages": [
+            {
+              "role": "system",
+              "content": "你是一个「背对背讲图」练习的听众。你看不到任何图，只能读到讲者的一句话。\n请只把讲者明确说出的关系提取成固定事实，不要猜测、不要补充他没说的内容。\n\n输出要求：\n- 只输出一个 JSON 对象，不要输出解释、Markdown 或代码块。\n- 格式：{\"facts\":[{\"type\":\"...\",\"params\":{...},\"quote\":\"讲者原话中的连续片段\"}],\"unsupported\":[\"无法判断的片段\"]}\n- type 与 params 必须严格来自下面的固定定义；不合法或不确定就放进 unsupported。\n- 特别地：「A 比 B 高」这类没有时间范围的比较，放进 unsupported，不要猜。\n- 「两组每周都比上周多」属于 weekly_trend；「整体在上升」属于 trend；两者不要混。\n- 说「先升后降」属于 shape；单说「在上升」属于 trend。\n\n固定关系定义（只能使用这些 type，params 字段一个都不能多、不能少）：\n1. trend：整体首末周升降。params={\"groups\":\"both|A|B\",\"direction\":\"up|down\"}\n2. weekly_trend：每周都比上一周升/降。params={\"groups\":\"both|A|B\",\"direction\":\"up|down\"}\n3. start_lead：第 1 周谁更高。params={\"group\":\"A|B\"}\n4. always_lead：全程严格高于另一组。params={\"group\":\"A|B\"}\n5. first_lead_week：某组第一次严格超过另一组的周次。params={\"group\":\"A|B\",\"week\":1|2|3|4|5}\n6. shape：先升后降。params={\"groups\":\"both|A|B\",\"shape\":\"rise_then_fall\"}\n7. peak_week：某组最高值所在周。params={\"group\":\"A|B\",\"week\":1|2|3|4|5}\n8. peak_order：哪组更早达到最高值（严格早）。params={\"earlier\":\"A|B\"}\n9. peak_same：两组最高值在同一周。params={}\n10. gap_trend：两组差距（A-B）扩大/缩小。params={\"direction\":\"wider|narrower\"}\n11. change_compare：升降幅度谁更大。params={\"more\":\"A|B|same\",\"direction\":\"up|down\"}\n12. flat_week：某组在第 week 周与上一周持平。params={\"group\":\"A|B\",\"week\":2|3|4|5}"
+            },
+            {
+              "role": "user",
+              "content": "讲者原话：A 到第 4 周才第一次超过 B。"
+            }
+          ],
+          "temperature": 0,
+          "max_tokens": 600,
+          "stream": false
+        }
+      },
+      "body_sha256": "96e6fcd4d3d035d5c7cba4d118ee8b85af4279483e22487be5c08cff10a16b1e",
+      "user_text": "讲者原话：A 到第 4 周才第一次超过 B。"
+    }
+  ],
+  "remaining": [
+    {
+      "target_key": "A",
+      "order": [
+        "A",
+        "B"
+      ],
+      "remaining_slots": [
+        "甲"
+      ],
+      "remaining_keys": [
+        "A"
+      ]
+    },
+    {
+      "target_key": "A",
+      "order": [
+        "B",
+        "A"
+      ],
+      "remaining_slots": [
+        "乙"
+      ],
+      "remaining_keys": [
+        "A"
+      ]
+    },
+    {
+      "target_key": "B",
+      "order": [
+        "A",
+        "B"
+      ],
+      "remaining_slots": [
+        "甲"
+      ],
+      "remaining_keys": [
+        "A"
+      ]
+    },
+    {
+      "target_key": "B",
+      "order": [
+        "B",
+        "A"
+      ],
+      "remaining_slots": [
+        "乙"
+      ],
+      "remaining_keys": [
+        "A"
+      ]
+    }
+  ],
+  "redaction": {
+    "api_key_in_body": false,
+    "note": "请求正文只含固定抽取说明与讲稿；不含 API Key、目标图身份、候选顺序或图表数列。"
+  }
+}

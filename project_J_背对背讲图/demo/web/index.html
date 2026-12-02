@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#243b53" />
+  <meta name="description" content="背对背讲图：一人看目标图讲，另一人只听到文字。补一句话，看看搭档能否从两张候选图里认出你的图。" />
+  <title>背对背讲图 · 双人试讲 Demo</title>
+  <link rel="stylesheet" href="./web/style.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true" focusable="false">
+            <rect x="3" y="9" width="17" height="26" rx="4" fill="#243b53" />
+            <path d="M7.5 27.5 L11.5 22 L15 24.5 L17.5 17.5" fill="none" stroke="#8fd8ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <rect x="24" y="9" width="17" height="26" rx="4" fill="#f5f7fa" stroke="#8b9bb4" />
+            <path d="M27.5 24 L31 19.5 L34.5 22 L37.5 26" fill="none" stroke="#8b9bb4" stroke-width="1.8" stroke-dasharray="3 2.4" stroke-linecap="round" />
+            <circle cx="32.5" cy="14.5" r="1.6" fill="#8b9bb4" />
+          </svg>
+          <span class="brand-text">
+            <span class="brand-title">背对背讲图</span>
+            <span class="brand-sub">你看图，我听你讲 · 双人试讲 Demo</span>
+          </span>
+        </div>
+
+        <div class="topbar-side">
+          <div class="mode-cluster">
+            <div class="mode-badge" id="modeBadge" data-mode="local" title="当前关系抽取来源">
+              <span class="mode-dot" aria-hidden="true"></span>
+              <span id="modeBadgeText">本地规则（离线兜底）</span>
+            </div>
+            <div class="mode-switch" role="group" aria-label="选择关系抽取模式">
+              <button type="button" id="modeAutoBtn" class="switch-btn is-active" aria-pressed="true">自动抽取</button>
+              <button type="button" id="modeManualBtn" class="switch-btn" aria-pressed="false">手动选关系</button>
+            </div>
+          </div>
+          <div class="set-cluster">
+            <span class="set-label">套题</span>
+            <div class="set-tabs" id="setTabs" role="group" aria-label="选择题库">
+              <button type="button" class="set-tab is-active" disabled>第 1 套</button>
+            </div>
+            <button type="button" id="shuffleBtn" class="ghost-btn ghost-btn-sm" title="随机换一套题，重新开局">换一题</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="banner-stack">
+      <div id="fallbackBar" class="banner banner-warning" role="status" hidden></div>
+      <div id="errorBar" class="banner banner-error" role="alert" hidden>
+        <span class="banner-icon" aria-hidden="true">!</span>
+        <span id="errorText" class="banner-text"></span>
+        <button type="button" id="errorClose" class="banner-close" aria-label="关闭错误提示">×</button>
+      </div>
+    </div>
+
+    <section class="demo-drawer" id="demoDrawer" aria-label="90 秒演示脚本">
+      <details>
+        <summary class="demo-summary">
+          <span class="demo-badge">90 秒演示</span>
+          <span class="demo-summary-text">从多解到唯一再到零匹配，固定目标一键复跑；演示脚本固定目标，正常模式随机。</span>
+          <span class="demo-chevron" aria-hidden="true"></span>
+        </summary>
+        <div class="demo-body">
+          <div class="demo-body-head">
+            <p class="demo-note">
+              <strong>演示脚本固定目标，正常模式随机。</strong>
+              依次点三步即可复现「两句都留下 → 只剩一张 → 零匹配」，适合 90 秒现场说明。
+            </p>
+            <button type="button" id="demoStartBtn" class="primary-btn primary-btn-sm">开始演示（固定目标）</button>
+          </div>
+          <ol class="demo-steps" id="demoSteps">
+            <li class="demo-step-skeleton">正在载入演示步骤…</li>
+          </ol>
+        </div>
+      </details>
+    </section>
+
+    <p class="board-caption">
+      <span class="caption-dot is-speaker" aria-hidden="true"></span>左栏是讲者屏幕
+      <span class="caption-sep">·</span>
+      <span class="caption-dot is-partner" aria-hidden="true"></span>右栏是搭档屏幕
+      <span class="caption-sep">·</span>两边只传文字，不传图
+    </p>
+
+    <main class="board" id="board">
+      <section class="panel panel-speaker" id="speakerPanel" aria-label="讲者区域">
+        <div class="panel-head">
+          <div class="panel-head-main">
+            <span class="side-tag side-tag-speaker">讲者</span>
+            <h2>你看到的是目标图</h2>
+          </div>
+          <span class="panel-lock">搭档看不到 · 揭晓前保密</span>
+        </div>
+        <div class="panel-body">
+          <div class="round-meta" id="roundMeta"></div>
+
+          <div class="chart-frame">
+            <div class="chart-head">
+              <div class="chart-head-text">
+                <h3 id="targetChartTitle">每周完成练习数（道）</h3>
+                <span class="chart-sub" id="targetChartSub">正在开局…</span>
+              </div>
+              <div class="chart-legend" id="targetLegend" aria-label="图例"></div>
+            </div>
+            <div class="chart-holder" id="targetChart" role="img" aria-label="讲者的目标折线图"></div>
+            <p class="chart-note">只有你能看到这张图；搭档只读到你写的文字。</p>
+          </div>
+
+          <div class="script-block">
+            <div class="field-head">
+              <label for="scriptInput">你的讲稿</label>
+              <span class="field-meta" id="charCount">0 / 800</span>
+            </div>
+            <textarea id="scriptInput" maxlength="800" rows="4" spellcheck="false"
+              placeholder="例：两组每周都比上周多做了题。A 到第 4 周才第一次超过 B。"></textarea>
+            <div class="field-hint">
+              <span>说清「哪一组、第几周、发生了什么变化」</span>
+              <span class="kbd">⌘ / Ctrl + Enter 交给搭档</span>
+            </div>
+            <div class="action-row">
+              <button type="button" id="submitBtn" class="primary-btn">交给搭档</button>
+              <button type="button" id="resubmitBtn" class="secondary-btn" disabled>改稿重算</button>
+              <button type="button" id="revealBtn" class="reveal-btn" disabled>揭晓目标</button>
+            </div>
+            <p class="mode-inline-hint" id="manualInlineHint" hidden>手动模式已开启：在下方勾选你想表达的关系，再点「用这些关系筛图」。</p>
+          </div>
+
+          <div class="manual-panel" id="manualPanel" hidden></div>
+
+          <div class="panel-foot">
+            <button type="button" id="newRoundBtn" class="ghost-btn">重开一轮（同套题）</button>
+            <span class="panel-foot-note">重开会换目标与候选顺序，并清空讲稿、追问和筛选结果。</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="board-divider" aria-hidden="true">
+        <span class="board-divider-label">背对背</span>
+      </div>
+
+      <section class="panel panel-partner" id="partnerPanel" aria-label="搭档区域">
+        <div class="panel-head">
+          <div class="panel-head-main">
+            <span class="side-tag side-tag-partner">搭档</span>
+            <h2>搭档那一侧</h2>
+          </div>
+          <span class="panel-lock">看不到图 · 只读文字</span>
+        </div>
+        <div class="listening-bar" id="listeningBar" hidden>
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>搭档正在听你讲…</span>
+        </div>
+        <div class="partner-body" id="partnerContent" aria-live="polite">
+          <div class="empty-state">
+            <p class="empty-loading">正在连接服务…</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p><strong>数据说明</strong>：三套双折线题与全部数列均为团队自制的练习数据，未使用真实班级成绩，仅用于演示「讲图关系」与筛选。</p>
+      <p><strong>隔离说明</strong>：揭晓前页面不显示目标标签与候选顺序答案；在线模型只收到你的讲稿和固定的关系抽取说明，收不到目标图、候选顺序或数列。</p>
+      <p><strong>纸质版材料</strong>：讲者卡 / 听众卡 / 复盘与核对（随项目材料包提供，供两人线下背对背试讲）；本页为单人自测版，不替代线下双人流程。</p>
+    </footer>
+  </div>
+
+  <script src="./web/app.js"></script>
+</body>
+</html>

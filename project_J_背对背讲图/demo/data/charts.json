@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "title": "每周完成练习数（道）",
+  "unit": "道",
+  "weeks": ["第 1 周", "第 2 周", "第 3 周", "第 4 周", "第 5 周"],
+  "y_max": 14,
+  "source": "团队自制练习数据，未使用真实班级成绩；与 试讲/复盘与核对.md 中的数列一致。",
+  "sets": [
+    {
+      "id": "trend_cross",
+      "index": 1,
+      "family": "crossing",
+      "charts": [
+        {
+          "key": "A",
+          "reveal_label": "晚反超",
+          "series": {"A": [2, 4, 7, 10, 13], "B": [4, 5, 8, 9, 11]}
+        },
+        {
+          "key": "B",
+          "reveal_label": "早反超",
+          "series": {"A": [2, 4, 7, 10, 13], "B": [4, 5, 6, 9, 11]}
+        }
+      ]
+    },
+    {
+      "id": "peak_order",
+      "index": 2,
+      "family": "peak",
+      "charts": [
+        {
+          "key": "A",
+          "reveal_label": "B 晚达峰",
+          "series": {"A": [4, 7, 12, 8, 4], "B": [3, 6, 9, 11, 5]}
+        },
+        {
+          "key": "B",
+          "reveal_label": "B 早达峰",
+          "series": {"A": [4, 7, 12, 8, 4], "B": [3, 11, 9, 6, 5]}
+        }
+      ]
+    },
+    {
+      "id": "delta_size",
+      "index": 3,
+      "family": "delta",
+      "charts": [
+        {
+          "key": "A",
+          "reveal_label": "A 降幅更大",
+          "series": {"A": [12, 10, 8, 6, 4], "B": [7, 7, 5, 4, 3]}
+        },
+        {
+          "key": "B",
+          "reveal_label": "B 降幅更大",
+          "series": {"A": [12, 11, 10, 9, 8], "B": [7, 5, 3, 2, 1]}
+        }
+      ]
+    }
+  ]
+}

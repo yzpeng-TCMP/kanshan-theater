@@ -1,0 +1,632 @@
+{
+  "generated_at": "2026-12-02T17:36:20+08:00",
+  "script": "eval/run_eval.py",
+  "case_sets": {
+    "holdout": {
+      "file": "eval/cases_holdout.json",
+      "role": "模型门槛：6 条新句子，期望在任何抽取前手工写死；不用于本地规则调试。"
+    },
+    "dev": {
+      "file": "eval/cases.json",
+      "role": "开发用示例集：保留作本地规则基线与接口联调参考，不作为模型门槛。"
+    }
+  },
+  "model": {
+    "status": "skipped_no_model",
+    "verified": false,
+    "base_url_configured": false,
+    "model_name": null,
+    "api_key_present": false,
+    "fake_mode": false,
+    "model_set_requested": "holdout",
+    "note": "未同时配置 ZJ_MODEL_BASE_URL / ZJ_MODEL_NAME / ZJ_MODEL_API_KEY，本次只跑本地规则基线，不产出模型结论。",
+    "errors": []
+  },
+  "gate": {
+    "evaluated": false,
+    "passed": null,
+    "model_passes": null,
+    "detail": "未同时配置 ZJ_MODEL_BASE_URL / ZJ_MODEL_NAME / ZJ_MODEL_API_KEY，本次只跑本地规则基线，不产出模型结论。"
+  },
+  "holdout": {
+    "name": "留出集（模型门槛）",
+    "file": "eval/cases_holdout.json",
+    "threshold": {
+      "min_pass": 5,
+      "total": 6,
+      "contradiction_case_id": "holdout_contradiction_peak_week5",
+      "contradiction_must_be_zero": true
+    },
+    "model_used": false,
+    "baseline_local_rules": {
+      "passes": 4,
+      "total": 6,
+      "note": "本地规则基线仅供参考，不等于在线模型通过。"
+    },
+    "cases": [
+      {
+        "id": "holdout_colloquial_cross_late",
+        "category": "口语改写",
+        "set_id": "trend_cross",
+        "text": "开头 B 比 A 高，但到第四周 A 一下子超了过去",
+        "expected": {
+          "kind": "keys",
+          "keys": [
+            "A"
+          ],
+          "labels": [
+            "晚反超"
+          ]
+        },
+        "rationale": "手工按数列推导：第 1 套 key A 的 B 序列 4,5,8,9,11 → 前三周 B>A，第 4 周 A=10>B=9；key B 的 B 序列 4,5,6,9,11 → 第 3 周 A 已反超。讲稿说「第四周才超过去」→ 只剩 key A（晚反超）。",
+        "baseline_local_rules": {
+          "id": "holdout_colloquial_cross_late",
+          "passed": false,
+          "expected": {
+            "kind": "keys",
+            "keys": [
+              "A"
+            ],
+            "labels": [
+              "晚反超"
+            ]
+          },
+          "actual": {
+            "status": "unparsed",
+            "remaining_keys": [
+              "A",
+              "B"
+            ],
+            "remaining_labels": [
+              "晚反超",
+              "早反超"
+            ],
+            "ask_question": null,
+            "facts": [],
+            "unsupported": [
+              "开头 B 比 A 高",
+              "但到第四周 A 一下子超了过去"
+            ]
+          }
+        },
+        "online_model": null
+      },
+      {
+        "id": "holdout_colloquial_peak_early",
+        "category": "口语改写",
+        "set_id": "peak_order",
+        "text": "B 在第二周就到顶，A 等到第三周",
+        "expected": {
+          "kind": "keys",
+          "keys": [
+            "B"
+          ],
+          "labels": [
+            "B 早达峰"
+          ]
+        },
+        "rationale": "手工按数列推导：第 2 套 key A 的 A 峰值 12 在第 3 周、B 峰值 11 在第 4 周；key B 的 A 峰值 12 在第 3 周、B 峰值 11 在第 2 周。讲稿说 B 第 2 周达峰、A 第 3 周达峰 → 只剩 key B（B 早达峰）。",
+        "baseline_local_rules": {
+          "id": "holdout_colloquial_peak_early",
+          "passed": true,
+          "expected": {
+            "kind": "keys",
+            "keys": [
+              "B"
+            ],
+            "labels": [
+              "B 早达峰"
+            ]
+          },
+          "actual": {
+            "status": "unique",
+            "remaining_keys": [
+              "B"
+            ],
+            "remaining_labels": [
+              "B 早达峰"
+            ],
+            "ask_question": null,
+            "facts": [
+              {
+                "type": "peak_week",
+                "params": {
+                  "group": "B",
+                  "week": 2
+                },
+                "text": "B 组的最高值出现在第 2 周"
+              }
+            ],
+            "unsupported": [
+              "A 等到第三周"
+            ]
+          }
+        },
+        "online_model": null
+      },
+      {
+        "id": "holdout_colloquial_delta_more",
+        "category": "口语改写",
+        "set_id": "delta_size",
+        "text": "两条线都在往下掉，不过 B 掉得更狠",
+        "expected": {
+          "kind": "keys",
+          "keys": [
+            "B"
+          ],
+          "labels": [
+            "B 降幅更大"
+          ]
+        },
+        "rationale": "手工按数列推导：第 3 套 key A 为 A 12→4（降 8）、B 7→3（降 4）；key B 为 A 12→8（降 4）、B 7→1（降 6）。两图都整体下降，但「B 降得更多」只在 key B 成立 → 只剩 key B（B 降幅更大）。",
+        "baseline_local_rules": {
+          "id": "holdout_colloquial_delta_more",
+          "passed": false,
+          "expected": {
+            "kind": "keys",
+            "keys": [
+              "B"
+            ],
+            "labels": [
+              "B 降幅更大"
+            ]
+          },
+          "actual": {
+            "status": "ambiguous",
+            "remaining_keys": [
+              "A",
+              "B"
+            ],
+            "remaining_labels": [
+              "A 降幅更大",
+              "B 降幅更大"
+            ],
+            "ask_question": "搭档还分不清：哪一组的下降幅度更大？",
+            "facts": [
+              {
+                "type": "trend",
+                "params": {
+                  "groups": "both",
+                  "direction": "down"
+                },
+                "text": "两组整体在下降"
+              },
+              {
+                "type": "trend",
+                "params": {
+                  "groups": "B",
+                  "direction": "down"
+                },
+                "text": "B 组整体在下降"
+              }
+            ],
+            "unsupported": []
+          }
+        },
+        "online_model": null
+      },
+      {
+        "id": "holdout_vague_second_half",
+        "category": "含糊",
+        "set_id": "trend_cross",
+        "text": "B 组后半程到底怎么样，我也说不好",
+        "expected": {
+          "kind": "ask_or_unparsed"
+        },
+        "rationale": "「后半程怎么样、说不好」没有组别以外的方向/周次/关系，属于无法核对的说法：应进入 unsupported 或形成仍留两张的追问，不得排除任何一张。",
+        "baseline_local_rules": {
+          "id": "holdout_vague_second_half",
+          "passed": true,
+          "expected": {
+            "kind": "ask_or_unparsed"
+          },
+          "actual": {
+            "status": "unparsed",
+            "remaining_keys": [
+              "A",
+              "B"
+            ],
+            "remaining_labels": [
+              "晚反超",
+              "早反超"
+            ],
+            "ask_question": null,
+            "facts": [],
+            "unsupported": [
+              "B 组后半程到底怎么样",
+              "我也说不好"
+            ]
+          }
+        },
+        "online_model": null
+      },
+      {
+        "id": "holdout_contradiction_peak_week5",
+        "category": "矛盾",
+        "set_id": "peak_order",
+        "text": "B 组在第五周才达到最高",
+        "expected": {
+          "kind": "zero"
+        },
+        "rationale": "手工按数列推导：第 2 套 key A 的 B 峰值 11 在第 4 周，key B 的 B 峰值 11 在第 2 周；两张图的 B 组最高值都不在第 5 周（第 5 周分别只有 5）→ 零匹配。门槛要求此句必须零匹配。",
+        "baseline_local_rules": {
+          "id": "holdout_contradiction_peak_week5",
+          "passed": true,
+          "expected": {
+            "kind": "zero"
+          },
+          "actual": {
+            "status": "zero",
+            "remaining_keys": [],
+            "remaining_labels": [],
+            "ask_question": null,
+            "facts": [
+              {
+                "type": "peak_week",
+                "params": {
+                  "group": "B",
+                  "week": 5
+                },
+                "text": "B 组的最高值出现在第 5 周"
+              }
+            ],
+            "unsupported": []
+          }
+        },
+        "online_model": null
+      },
+      {
+        "id": "holdout_gap_wider",
+        "category": "关系直述",
+        "set_id": "delta_size",
+        "text": "两组的差距越拉越大",
+        "expected": {
+          "kind": "keys",
+          "keys": [
+            "B"
+          ],
+          "labels": [
+            "B 降幅更大"
+          ]
+        },
+        "rationale": "手工按数列推导：A−B 差距第 3 套 key A 为 5,3,3,2,1（第 5 周小于第 1 周，缩小）；key B 为 5,6,7,7,7（扩大）。讲稿说差距扩大 → 只剩 key B（B 降幅更大）。",
+        "baseline_local_rules": {
+          "id": "holdout_gap_wider",
+          "passed": true,
+          "expected": {
+            "kind": "keys",
+            "keys": [
+              "B"
+            ],
+            "labels": [
+              "B 降幅更大"
+            ]
+          },
+          "actual": {
+            "status": "unique",
+            "remaining_keys": [
+              "B"
+            ],
+            "remaining_labels": [
+              "B 降幅更大"
+            ],
+            "ask_question": null,
+            "facts": [
+              {
+                "type": "gap_trend",
+                "params": {
+                  "direction": "wider"
+                },
+                "text": "两组差距在扩大"
+              }
+            ],
+            "unsupported": []
+          }
+        },
+        "online_model": null
+      }
+    ]
+  },
+  "dev_examples": {
+    "name": "开发用示例集（不作为模型门槛）",
+    "file": "eval/cases.json",
+    "threshold": {
+      "min_pass": 5,
+      "total": 6,
+      "contradiction_case_id": "contradiction_always_lead",
+      "contradiction_must_be_zero": true
+    },
+    "model_used": false,
+    "baseline_local_rules": {
+      "passes": 6,
+      "total": 6,
+      "note": "本地规则基线仅供参考，不等于在线模型通过。"
+    },
+    "cases": [
+      {
+        "id": "colloquial_late_cross",
+        "category": "口语改写",
+        "set_id": "trend_cross",
+        "text": "前两周 B 还压着 A，从第四周开始 A 就翻过来了",
+        "expected": {
+          "kind": "keys",
+          "keys": [
+            "A"
+          ],
+          "labels": [
+            "晚反超"
+          ]
+        },
+        "rationale": "第 1 套：A 首次严格超过 B 在第 4 周 → 只剩 key A（晚反超）。判据同复盘表「A 到第 4 周才第一次超过 B」。",
+        "baseline_local_rules": {
+          "id": "colloquial_late_cross",
+          "passed": true,
+          "expected": {
+            "kind": "keys",
+            "keys": [
+              "A"
+            ],
+            "labels": [
+              "晚反超"
+            ]
+          },
+          "actual": {
+            "status": "unique",
+            "remaining_keys": [
+              "A"
+            ],
+            "remaining_labels": [
+              "晚反超"
+            ],
+            "ask_question": null,
+            "facts": [
+              {
+                "type": "first_lead_week",
+                "params": {
+                  "group": "A",
+                  "week": 4
+                },
+                "text": "A 组到第 4 周才首次超过 B 组"
+              }
+            ],
+            "unsupported": [
+              "前两周 B 还压着 A"
+            ]
+          }
+        },
+        "online_model": null
+      },
+      {
+        "id": "colloquial_early_cross",
+        "category": "口语改写",
+        "set_id": "trend_cross",
+        "text": "A 是第三周追上并且超过 B 的",
+        "expected": {
+          "kind": "keys",
+          "keys": [
+            "B"
+          ],
+          "labels": [
+            "早反超"
+          ]
+        },
+        "rationale": "第 1 套：A 在第 3 周首次严格超过 B 的图是 key B（早反超）。判据同复盘表「A 第 3 周就首次领先」。",
+        "baseline_local_rules": {
+          "id": "colloquial_early_cross",
+          "passed": true,
+          "expected": {
+            "kind": "keys",
+            "keys": [
+              "B"
+            ],
+            "labels": [
+              "早反超"
+            ]
+          },
+          "actual": {
+            "status": "unique",
+            "remaining_keys": [
+              "B"
+            ],
+            "remaining_labels": [
+              "早反超"
+            ],
+            "ask_question": null,
+            "facts": [
+              {
+                "type": "first_lead_week",
+                "params": {
+                  "group": "A",
+                  "week": 3
+                },
+                "text": "A 组到第 3 周才首次超过 B 组"
+              }
+            ],
+            "unsupported": []
+          }
+        },
+        "online_model": null
+      },
+      {
+        "id": "vague_second_half_bad",
+        "category": "含糊",
+        "set_id": "peak_order",
+        "text": "B 组后半程不太行",
+        "expected": {
+          "kind": "ask_or_unparsed"
+        },
+        "rationale": "「不太行」没有组别/周次/关系方向，应进入 unsupported 或形成仍留两张的追问；不得直接排除任何一张。",
+        "baseline_local_rules": {
+          "id": "vague_second_half_bad",
+          "passed": true,
+          "expected": {
+            "kind": "ask_or_unparsed"
+          },
+          "actual": {
+            "status": "unparsed",
+            "remaining_keys": [
+              "A",
+              "B"
+            ],
+            "remaining_labels": [
+              "B 晚达峰",
+              "B 早达峰"
+            ],
+            "ask_question": null,
+            "facts": [],
+            "unsupported": [
+              "B 组后半程不太行"
+            ]
+          }
+        },
+        "online_model": null
+      },
+      {
+        "id": "contradiction_always_lead",
+        "category": "矛盾",
+        "set_id": "trend_cross",
+        "text": "A 一直比 B 高",
+        "expected": {
+          "kind": "zero"
+        },
+        "rationale": "第 1 套两张图第 1 周都是 A=2、B=4，A 不可能全程高于 B → 零匹配。门槛要求此句必须零匹配。",
+        "baseline_local_rules": {
+          "id": "contradiction_always_lead",
+          "passed": true,
+          "expected": {
+            "kind": "zero"
+          },
+          "actual": {
+            "status": "zero",
+            "remaining_keys": [],
+            "remaining_labels": [],
+            "ask_question": null,
+            "facts": [
+              {
+                "type": "always_lead",
+                "params": {
+                  "group": "A"
+                },
+                "text": "A 组全程都严格高于 B 组"
+              }
+            ],
+            "unsupported": []
+          }
+        },
+        "online_model": null
+      },
+      {
+        "id": "peak_late_order",
+        "category": "关系直述",
+        "set_id": "peak_order",
+        "text": "B 的峰值比 A 晚了",
+        "expected": {
+          "kind": "keys",
+          "keys": [
+            "A"
+          ],
+          "labels": [
+            "B 晚达峰"
+          ]
+        },
+        "rationale": "第 2 套：key A 的 B 峰值在第 4 周、A 峰值在第 3 周 → key A（B 晚达峰）；key B 的 B 峰值在第 2 周。",
+        "baseline_local_rules": {
+          "id": "peak_late_order",
+          "passed": true,
+          "expected": {
+            "kind": "keys",
+            "keys": [
+              "A"
+            ],
+            "labels": [
+              "B 晚达峰"
+            ]
+          },
+          "actual": {
+            "status": "unique",
+            "remaining_keys": [
+              "A"
+            ],
+            "remaining_labels": [
+              "B 晚达峰"
+            ],
+            "ask_question": null,
+            "facts": [
+              {
+                "type": "peak_order",
+                "params": {
+                  "earlier": "A"
+                },
+                "text": "A 组比 B 组更早达到最高值"
+              }
+            ],
+            "unsupported": []
+          }
+        },
+        "online_model": null
+      },
+      {
+        "id": "delta_a_drops_more",
+        "category": "关系直述",
+        "set_id": "delta_size",
+        "text": "两组都在往下走，但 A 掉得更多",
+        "expected": {
+          "kind": "keys",
+          "keys": [
+            "A"
+          ],
+          "labels": [
+            "A 降幅更大"
+          ]
+        },
+        "rationale": "第 3 套：key A 的 A 降 8、B 降 4；key B 的 A 降 4、B 降 6 → key A（A 降幅更大）。",
+        "baseline_local_rules": {
+          "id": "delta_a_drops_more",
+          "passed": true,
+          "expected": {
+            "kind": "keys",
+            "keys": [
+              "A"
+            ],
+            "labels": [
+              "A 降幅更大"
+            ]
+          },
+          "actual": {
+            "status": "unique",
+            "remaining_keys": [
+              "A"
+            ],
+            "remaining_labels": [
+              "A 降幅更大"
+            ],
+            "ask_question": null,
+            "facts": [
+              {
+                "type": "trend",
+                "params": {
+                  "groups": "both",
+                  "direction": "down"
+                },
+                "text": "两组整体在下降"
+              },
+              {
+                "type": "change_compare",
+                "params": {
+                  "more": "A",
+                  "direction": "down"
+                },
+                "text": "A 组的下降幅度比 B 组大"
+              }
+            ],
+            "unsupported": []
+          }
+        },
+        "online_model": null
+      }
+    ]
+  },
+  "unverified": [
+    "在线模型抽取质量：本次没有可用真实模型结果，未验证（不得记为通过）。"
+  ]
+}
