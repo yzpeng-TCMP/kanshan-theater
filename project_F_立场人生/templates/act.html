@@ -28,7 +28,8 @@
 
   <label class="field">
     <span>处置理由（可以留空）</span>
-    <textarea name="act_note" rows="2" maxlength="200" placeholder="为什么做这个决定？"></textarea>
+    <textarea name="act_note" rows="2" maxlength="{{ text_byte_limits.act_note }}" placeholder="为什么做这个决定？"></textarea>
+    {{ text_limit('act_note') }}
   </label>
 
   <button type="submit" class="primary">就做这一件 →</button>

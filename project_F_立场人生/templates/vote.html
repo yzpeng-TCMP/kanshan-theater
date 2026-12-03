@@ -10,6 +10,19 @@
   </p>
 </section>
 
+{% set question = view.sources.question %}
+{% if question %}
+<section class="card">
+  <h2>知乎原问题</h2>
+  {% if question.status == 'verified' %}
+  <p><a href="{{ question.url }}" target="_blank" rel="noopener noreferrer">{{ question.title }}</a></p>
+  {% else %}
+  <p><span class="tag tag-pending">待核对</span>{% if question.title %} {{ question.title }}{% endif %}</p>
+  {% endif %}
+  {% if question.note %}<p class="hint">{{ question.note }}</p>{% endif %}
+</section>
+{% endif %}
+
 <section class="card">
   <h2>群里现在看到什么</h2>
   <div class="quote member-speculation">
@@ -38,7 +51,8 @@
 
   <label class="field">
     <span>用一句话写下你选它的理由（可以留空）</span>
-    <textarea name="vote_note" rows="2" maxlength="200" placeholder="例如：先保证明晚的活动有人负责。"></textarea>
+    <textarea name="vote_note" rows="2" maxlength="{{ text_byte_limits.vote_note }}" placeholder="例如：先保证明晚的活动有人负责。"></textarea>
+    {{ text_limit('vote_note') }}
   </label>
 
   <button type="submit" class="primary">用这条规则开始 →</button>

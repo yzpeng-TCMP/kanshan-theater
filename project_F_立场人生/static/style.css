@@ -79,6 +79,8 @@ body {
 
 .card.compact { padding: 14px 18px; }
 
+.review-section { scroll-margin-top: 4.5rem; }
+
 h1 { margin: 6px 0 12px; font-size: 22px; line-height: 1.4; }
 h2 { margin: 0 0 12px; font-size: 17px; line-height: 1.45; }
 h3 { margin: 18px 0 8px; font-size: 14px; color: var(--muted); }
@@ -293,14 +295,14 @@ button {
 
 .trigger { color: #8a857b; font-size: 11px; }
 
-.source-pending {
+.source-card {
   margin: 8px 0;
   padding: 10px 12px;
-  border: 1px dashed var(--line);
+  border: 1px solid var(--line);
   border-radius: 10px;
 }
 
-.source-pending p { margin: 4px 0; }
+.source-card p { margin: 4px 0; }
 
 .references { padding-left: 18px; }
 .references li { margin: 10px 0; font-size: 14px; }

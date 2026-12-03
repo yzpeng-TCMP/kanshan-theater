@@ -207,18 +207,48 @@ def test_replay_resets_local_state(case):
 
 def test_followup_mapping_per_branch(case):
     expected = {
-        ("reassign", "handoff_stay"): "changed_is_proven",
-        ("reassign", "handoff_exit"): "exit_is_proof",
-        ("retain", "request_regroup"): "regroup_is_confirmed",
-        ("retain", "withdraw_signup"): "waitlist_is_accepted",
+        ("reassign", "handoff_stay"): ("changed_is_proven", ["notice_reassign", "review_status"]),
+        ("reassign", "handoff_exit"): ("exit_is_proof", ["exit_handoff_received", "review_status"]),
+        ("retain", "request_regroup"): ("regroup_is_confirmed", ["regroup_requested", "regroup_pending"]),
+        ("retain", "withdraw_signup"): ("waitlist_is_accepted", ["signup_withdrawn", "waitlist_notified"]),
     }
-    for (rule_id, action_id), followup_id in expected.items():
-        assert engine.preset_followup(case, rule_id, action_id)["id"] == followup_id
+    for (rule_id, action_id), (followup_id, evidence_ids) in expected.items():
+        state = engine.go_to_reflect(case, branch(case, rule_id, action_id))
+        state = engine.apply_reflection(case, state, "先看安排和核查记录")
+        followup = engine.build_view(case, state)["followup"]
+        assert followup["id"] == followup_id
+        assert [card["id"] for card in followup["evidence"]] == evidence_ids
 
 
 def test_followup_candidates_include_rule_and_global(case):
     ids = [item["id"] for item in engine.followup_candidates(case, "retain", "request_regroup")]
     assert ids == ["unchanged_is_inaction", "regroup_is_confirmed", "what_can_be_known"]
+
+
+def test_followup_with_rule_and_action_requires_both(case):
+    exit_followup = next(item for item in case["reflection"]["followups"] if item["id"] == "exit_is_proof")
+    exit_followup["rule_id"] = "reassign"
+    engine.validate_case(case)
+
+    assert exit_followup in engine.followup_candidates(case, "reassign", "handoff_exit")
+    assert exit_followup not in engine.followup_candidates(case, "reassign", "handoff_stay")
+
+
+def test_followup_candidates_reject_mismatched_branch(case):
+    with pytest.raises(engine.StateError, match="不属于规则"):
+        engine.followup_candidates(case, "retain", "handoff_exit")
+
+
+def test_shared_fallback_is_usable_on_all_branches(case):
+    reflection = case["reflection"]
+    reflection["followups"] = [item for item in reflection["followups"] if item["id"] == reflection["fallback_id"]]
+    engine.validate_case(case)
+
+    for rule in case["rules"]:
+        for action in rule["actions"]:
+            fallback = engine.preset_followup(case, rule["id"], action["id"])
+            assert fallback["id"] == "what_can_be_known"
+            assert fallback["evidence_ids"] == ["review_status"]
 
 
 def test_followup_evidence_ids_all_resolve(case):
@@ -257,6 +287,36 @@ def test_rejects_followup_with_missing_evidence(case):
         engine.validate_case(broken)
 
 
+def test_rejects_followup_with_action_outside_its_rule(case):
+    followup = next(item for item in case["reflection"]["followups"] if item["id"] == "exit_is_proof")
+    followup["rule_id"] = "retain"
+    with pytest.raises(engine.CaseError, match="exit_is_proof.*action_id.*不属于"):
+        engine.validate_case(case)
+
+
+@pytest.mark.parametrize(
+    "followup_id, evidence_id, affected_branch",
+    [
+        ("exit_is_proof", "setup_covered", "reassign/handoff_exit"),
+        ("changed_is_proven", "exit_handoff_received", "reassign/handoff_stay"),
+        ("what_can_be_known", "notice_reassign", "retain/request_regroup"),
+    ],
+)
+def test_rejects_evidence_outside_followup_branch(case, followup_id, evidence_id, affected_branch):
+    followup = next(item for item in case["reflection"]["followups"] if item["id"] == followup_id)
+    followup["evidence_ids"] = [evidence_id]
+    with pytest.raises(engine.CaseError, match=f"{followup_id}.*{affected_branch}.*{evidence_id}"):
+        engine.validate_case(case)
+
+
+def test_rejects_branch_without_usable_preset(case):
+    reflection = case["reflection"]
+    reflection["fallback_id"] = "exit_is_proof"
+    reflection["followups"] = [item for item in reflection["followups"] if item["id"] != "changed_is_proven"]
+    with pytest.raises(engine.CaseError, match="reassign/handoff_stay.*预写降级提示"):
+        engine.validate_case(case)
+
+
 def test_rejects_non_pending_review(case):
     broken = copy.deepcopy(case)
     broken["event"]["review"]["status"] = "confirmed"
@@ -283,9 +343,26 @@ def test_rejects_bad_fallback(case):
 
 def test_sources_state_is_honest(case):
     sources = case["sources"]
-    pending_answers = [answer for answer in sources["answers"] if answer["status"] == "pending"]
-    assert len(pending_answers) == 2
-    assert all(answer["url"] is None for answer in pending_answers)
+    assert sources["question"]["status"] == "verified"
+    assert len(sources["answers"]) == 2
+    assert all(answer["status"] == "verified" for answer in sources["answers"])
+    assert len({answer["author"] for answer in sources["answers"]}) == 2
     verified = [ref for ref in sources["references"] if ref["status"] == "verified"]
     assert len(verified) == 3
     assert all(ref["url"].startswith("https://") for ref in verified)
+
+
+def test_rejects_incomplete_verified_zhihu_source(case):
+    question = case["sources"]["question"]
+    question["url"] = "javascript:void(0)"
+    with pytest.raises(engine.CaseError, match="需要 HTTPS 原文链接"):
+        engine.validate_case(case)
+
+    question["status"] = "pending"
+    answer = case["sources"]["answers"][0]
+    answer["summary"] = ""
+    with pytest.raises(engine.CaseError, match="缺少 summary"):
+        engine.validate_case(case)
+
+    answer["status"] = "pending"
+    engine.validate_case(case)

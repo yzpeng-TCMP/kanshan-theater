@@ -12,11 +12,13 @@ import os
 from pathlib import Path
 
 from flask import Flask, flash, redirect, render_template, request, session, url_for
+from werkzeug.wrappers import Response
 
 import engine
 
 BASE_DIR = Path(__file__).resolve().parent
 DEFAULT_CASE = BASE_DIR / "cases" / "club_report.json"
+MAX_SESSION_COOKIE_BYTES = 3800
 
 
 def create_app(case_path=None):
@@ -33,12 +35,25 @@ def create_app(case_path=None):
         return game
 
     def save_state(game):
+        interface = app.session_interface
+        candidate = interface.session_class(dict(session, game=game))
+        candidate.modified = True
+        preview = Response()
+        preview.max_cookie_size = 0  # Measure the full header before accepting the write.
+        interface.save_session(app, candidate, preview)
+        if len(preview.headers["Set-Cookie"].encode("latin-1")) > MAX_SESSION_COOKIE_BYTES:
+            raise engine.StateError("本局已接近文字容量上限，请缩短本次输入后重新提交。")
         session["game"] = game
-        session.modified = True
 
-    def render_step():
+    def render_step(form_error=None, error_section=None):
         view = engine.build_view(case, current_state())
-        return render_template(view["step"] + ".html", view=view)
+        return render_template(
+            view["step"] + ".html",
+            view=view,
+            text_byte_limits=engine.TEXT_BYTE_LIMITS,
+            form_error=form_error,
+            error_section=error_section if view["step"] == "review" else None,
+        )
 
     @app.get("/")
     def index():
@@ -59,7 +74,7 @@ def create_app(case_path=None):
             )
             save_state(game)
         except engine.StateError as error:
-            flash(str(error))
+            return render_step(str(error)), 422
         return redirect(url_for("index"), code=303)
 
     @app.post("/act")
@@ -73,7 +88,7 @@ def create_app(case_path=None):
             )
             save_state(game)
         except engine.StateError as error:
-            flash(str(error))
+            return render_step(str(error)), 422
         return redirect(url_for("index"), code=303)
 
     @app.post("/next")
@@ -81,7 +96,7 @@ def create_app(case_path=None):
         try:
             save_state(engine.go_to_reflect(case, current_state()))
         except engine.StateError as error:
-            flash(str(error))
+            return render_step(str(error)), 422
         return redirect(url_for("index"), code=303)
 
     @app.post("/reflect")
@@ -90,7 +105,7 @@ def create_app(case_path=None):
             game = engine.apply_reflection(case, current_state(), request.form.get("reflect_text", ""))
             save_state(game)
         except engine.StateError as error:
-            flash(str(error))
+            return render_step(str(error)), 422
         return redirect(url_for("index"), code=303)
 
     @app.post("/supplement")
@@ -99,8 +114,8 @@ def create_app(case_path=None):
             game = engine.apply_supplement(case, current_state(), request.form.get("supplement_text", ""))
             save_state(game)
         except engine.StateError as error:
-            flash(str(error))
-        return redirect(url_for("index"), code=303)
+            return render_step(str(error), "review-supplement"), 422
+        return redirect(url_for("index", _anchor="review-supplement"), code=303)
 
     @app.post("/revise")
     def revise():
@@ -113,8 +128,8 @@ def create_app(case_path=None):
             )
             save_state(game)
         except engine.StateError as error:
-            flash(str(error))
-        return redirect(url_for("index"), code=303)
+            return render_step(str(error), "review-judgment"), 422
+        return redirect(url_for("index", _anchor="review-judgment"), code=303)
 
     @app.post("/variant")
     def variant():
@@ -128,8 +143,8 @@ def create_app(case_path=None):
             )
             save_state(game)
         except engine.StateError as error:
-            flash(str(error))
-        return redirect(url_for("index"), code=303)
+            return render_step(str(error), "review-variant"), 422
+        return redirect(url_for("index", _anchor="review-variant"), code=303)
 
     @app.post("/replay")
     def replay():

@@ -82,38 +82,49 @@
 <section class="card">
   <h2>材料与出处</h2>
   {% if view.sources and view.sources.answers %}
-  <h3>知乎答主观点（待补齐）</h3>
+  <h3>知乎答主观点</h3>
   {% for answer in view.sources.answers %}
-  <div class="source-pending">
-    <span class="tag tag-pending">待核对</span>
+  <div class="source-card">
     <p><strong>{{ answer.topic }}</strong></p>
-    <p class="hint">{{ answer.supports }}</p>
-    <p class="hint">作者、原回答直达链接与短转述在核对后填入；确认前不当作已核实材料。</p>
+    {% if answer.status == 'verified' %}
+    <p><span class="tag tag-done">已核对</span> <a href="{{ answer.url }}" target="_blank" rel="noopener noreferrer">{{ answer.author }}的知乎原回答</a></p>
+    <p><strong>观点转述</strong> {{ answer.summary }}</p>
+    <p><strong>本局对应顾虑</strong> {{ answer.supports }}</p>
+    {% else %}
+    <p><span class="tag tag-pending">待核对</span></p>
+    {% if answer.supports %}<p class="hint">{{ answer.supports }}</p>{% endif %}
+    {% endif %}
   </div>
   {% endfor %}
   {% endif %}
 
   {% if view.sources and view.sources.references %}
-  <h3>已核对的参照材料</h3>
+  <h3>其他参照材料</h3>
   <ul class="references">
     {% for ref in view.sources.references %}
     <li>
+      {% if ref.status == 'verified' %}
       <a href="{{ ref.url }}" target="_blank" rel="noopener noreferrer">{{ ref.label }}</a>
+      {% else %}
+      {{ ref.label }}（待核对）
+      {% endif %}
       <span>{{ ref.supports }}</span>
     </li>
     {% endfor %}
   </ul>
   {% endif %}
-  <p class="hint">演练设定与真实材料分开标注；来源不影响的合成分支不冒充真实事件。</p>
+  <p class="hint">答主观点供复盘对照。本局人物、公告和处置结果均为虚构演练。</p>
 </section>
 
-<section class="card">
+<section class="card review-section" id="review-supplement" tabindex="-1">
   <h2>补写一句</h2>
+  {{ validation_message('review-supplement') }}
   <p class="hint">看完上面的记录，你可以补写一句，原话和补写会并排保留。</p>
-  <form method="post" action="{{ url_for('supplement') }}">
+  <form method="post" action="{{ url_for('supplement', _anchor='review-supplement') }}">
     <label class="field">
       <span>补写（可以留空后直接保存）</span>
-      <textarea name="supplement_text" rows="3" maxlength="500">{{ view.supplement_text }}</textarea>
+      <textarea name="supplement_text" rows="3" maxlength="{{ text_byte_limits.supplement_text }}">{{ view.supplement_text }}</textarea>
+      {{ text_limit('supplement_text') }}
     </label>
     <button class="secondary" type="submit">保存补写</button>
   </form>
@@ -125,8 +136,9 @@
   {% endif %}
 </section>
 
-<section class="card">
+<section class="card review-section" id="review-judgment" tabindex="-1">
   <h2>现在，你要维持还是调整？</h2>
+  {{ validation_message('review-judgment') }}
   {% if view.revise %}
   <div class="saved">
     <span class="tag tag-done">已另存的新判断</span>
@@ -137,7 +149,7 @@
   </div>
   {% endif %}
 
-  <form method="post" action="{{ url_for('revise') }}">
+  <form method="post" action="{{ url_for('revise', _anchor='review-judgment') }}">
     <label class="option">
       <input type="radio" name="choice" value="keep" required>
       <span class="option-body"><span class="option-title">维持原票</span></span>
@@ -161,7 +173,8 @@
 
     <label class="field">
       <span>如果你选了「加一个条件」，写清补的是什么条件</span>
-      <textarea name="condition_text" rows="2" maxlength="200">{% if view.revise %}{{ view.revise.condition_text }}{% endif %}</textarea>
+      <textarea name="condition_text" rows="2" maxlength="{{ text_byte_limits.condition_text }}">{% if view.revise %}{{ view.revise.condition_text }}{% endif %}</textarea>
+      {{ text_limit('condition_text') }}
     </label>
 
     <button class="primary" type="submit">保存这一次判断 →</button>
@@ -169,8 +182,9 @@
 </section>
 
 {% if view.variant %}
-<section class="card">
+<section class="card review-section" id="review-variant" tabindex="-1">
   <h2>单条件变式</h2>
+  {{ validation_message('review-variant') }}
   <p class="hint">固定首票和现场处置，只给群公告补一句，看看群成员能确认什么、局内动作有没有变。</p>
   {% if view.variant_on %}
   <div class="quote notice">
@@ -178,20 +192,21 @@
     <p>{{ view.notice.text }} <mark>{{ view.variant.added_notice_sentence }}</mark></p>
   </div>
   <p><strong>{{ view.variant.question }}</strong></p>
-  <form method="post" action="{{ url_for('variant') }}">
+  <form method="post" action="{{ url_for('variant', _anchor='review-variant') }}">
     <input type="hidden" name="on" value="1">
     <label class="field">
       <span>你的判断（可选，纸测时记录）</span>
-      <textarea name="variant_note" rows="2" maxlength="300">{{ view.variant_note }}</textarea>
+      <textarea name="variant_note" rows="2" maxlength="{{ text_byte_limits.variant_note }}">{{ view.variant_note }}</textarea>
+      {{ text_limit('variant_note') }}
     </label>
     <button class="secondary" type="submit">保存判断</button>
   </form>
-  <form method="post" action="{{ url_for('variant') }}">
+  <form method="post" action="{{ url_for('variant', _anchor='review-variant') }}">
     <input type="hidden" name="on" value="0">
     <button class="text-button" type="submit">收起变式</button>
   </form>
   {% else %}
-  <form method="post" action="{{ url_for('variant') }}">
+  <form method="post" action="{{ url_for('variant', _anchor='review-variant') }}">
     <input type="hidden" name="on" value="1">
     <button class="secondary" type="submit">展开变式</button>
   </form>

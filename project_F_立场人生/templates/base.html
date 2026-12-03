@@ -1,3 +1,9 @@
+{% macro text_limit(field) -%}
+  <small class="hint">最多 {{ text_byte_limits[field] }} 字节，约 {{ text_byte_limits[field] // 3 }} 个常用汉字。</small>
+{%- endmacro %}
+{% macro validation_message(section=none) -%}
+  {% if form_error and error_section == section %}<p class="flash" role="alert">{{ form_error }}</p>{% endif %}
+{%- endmacro %}
 <!doctype html>
 <html lang="zh-CN">
 <head>
@@ -13,6 +19,7 @@
   </header>
 
   <main class="page">
+    {{ validation_message() }}
     {% with messages = get_flashed_messages() %}
       {% if messages %}
         <div class="flash" role="alert">

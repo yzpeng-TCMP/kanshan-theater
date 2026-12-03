@@ -8,7 +8,8 @@
   <form method="post" action="{{ url_for('reflect') }}">
     <label class="field">
       <span>你的解释（先写这一句，之后还能补写）</span>
-      <textarea name="reflect_text" rows="3" maxlength="500" required placeholder="这个人为什么为难？群里的消息能说明什么？"></textarea>
+      <textarea name="reflect_text" rows="3" maxlength="{{ text_byte_limits.reflect_text }}" required placeholder="这个人为什么为难？群里的消息能说明什么？"></textarea>
+      {{ text_limit('reflect_text') }}
     </label>
     <button class="primary" type="submit">展开复盘 →</button>
   </form>

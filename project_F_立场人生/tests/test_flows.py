@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from random import Random
+
 import pytest
 
 from app import create_app
@@ -77,7 +79,7 @@ def test_full_path_reassign_exit(client):
     assert "你刚才写的原话" in text
     assert "都换领队了，投诉肯定查实了" in text
     assert "材料与出处" in text
-    assert "知乎答主观点（待补齐）" in text
+    assert "知乎答主观点" in text
 
 
 def test_retain_path_followup_and_pending(client):
@@ -121,6 +123,113 @@ def test_switch_vote_saved(client):
     assert "已另存的新判断" in text
     assert "改投另一条规则" in text
     assert "如果重玩" in text
+
+
+def mixed_text(rng, byte_count):
+    pairs = (
+        chr(rng.randint(0x4E00, 0x9FFF)) + chr(rng.randint(0x1F300, 0x1F5FF))
+        for _ in range(byte_count // 7)
+    )
+    return "".join(pairs) + "a" * (byte_count % 7)
+
+
+def test_full_unicode_round_survives_refresh(client):
+    rng = Random(20261203)
+    vote_note, act_note, original, supplement, condition, variant = (
+        mixed_text(rng, size) for size in (180, 180, 720, 540, 300, 240)
+    )
+    forms = (
+        ("/vote", {"rule_id": "reassign", "vote_note": vote_note}),
+        ("/act", {"action_id": "handoff_stay", "act_note": act_note}),
+        ("/next", {}),
+        ("/reflect", {"reflect_text": original}),
+        ("/supplement", {"supplement_text": supplement}),
+        ("/revise", {"choice": "condition", "condition_text": condition}),
+        ("/variant", {"on": "1", "variant_note": variant}),
+    )
+    for path, data in forms:
+        response = client.post(path, data=data)
+        assert response.status_code == 303, path
+        assert len(response.headers["Set-Cookie"].encode("latin-1")) <= 3800
+
+    review = page_text(client.get("/"))
+    for saved_text in (vote_note, act_note, original, supplement, condition, variant):
+        assert saved_text in review
+    other_client = client.application.test_client()
+    assert "你的第一票" in page_text(other_client.get("/"))
+
+
+def test_over_limit_supplement_preserves_review(client):
+    reach_review(client, text="已经保存的原话🌱")
+    client.post("/supplement", data={"supplement_text": "已经保存的补写🧭"})
+    client.post("/revise", data={"choice": "condition", "condition_text": "本场安排仍待核实📝"})
+
+    response = client.post("/supplement", data={"supplement_text": "要" * 179 + "🌱"})
+
+    assert response.status_code == 422
+    assert "超过 540 字节" in page_text(response)
+    assert "Set-Cookie" not in response.headers
+    review = page_text(client.get("/"))
+    assert "已经保存的原话🌱" in review
+    assert "已经保存的补写🧭" in review
+    assert "本场安排仍待核实📝" in review
+
+
+def test_cookie_budget_preserves_legacy_review(client):
+    reach_review(client)
+    client.post("/revise", data={"choice": "condition", "condition_text": "只适用本场"})
+    rng = Random(20261203)
+    with client.session_transaction() as active_session:
+        game = active_session["game"]
+        active_session["game"] = dict(
+            game,
+            vote_note=mixed_text(rng, 560),
+            act_note=mixed_text(rng, 560),
+            reflect_text=mixed_text(rng, 1550),
+            revise=dict(game["revise"], condition_text=mixed_text(rng, 560)),
+        )
+    before = page_text(client.get("/"))
+
+    response = client.post("/supplement", data={"supplement_text": mixed_text(rng, 540)})
+
+    assert response.status_code == 422
+    assert "本局已接近文字容量上限" in page_text(response)
+    assert "Set-Cookie" not in response.headers
+    assert page_text(client.get("/")) == before
+
+
+def test_stale_vote_preserves_review_and_replay_starts_fresh(client):
+    reach_review(client)
+    client.post("/supplement", data={"supplement_text": "原话之后的补写"})
+    client.post("/revise", data={"choice": "condition", "condition_text": "只适用本场"})
+    client.post("/variant", data={"on": "1", "variant_note": "仍需完成核查"})
+    before = page_text(client.get("/"))
+
+    rejected = vote(client, "retain")
+
+    assert rejected.status_code == 422
+    assert "首票已保存" in page_text(rejected)
+    assert "Set-Cookie" not in rejected.headers
+    assert page_text(client.get("/")) == before
+    client.post("/replay")
+    assert "你现在是：提出投诉的成员" in page_text(vote(client, "retain"))
+
+
+@pytest.mark.parametrize(
+    "route, data, section",
+    [
+        ("/supplement", {"supplement_text": "投诉仍待核实。"}, "review-supplement"),
+        ("/revise", {"choice": "keep"}, "review-judgment"),
+        ("/variant", {"on": "1"}, "review-variant"),
+    ],
+)
+def test_review_actions_return_to_their_section(client, route, data, section):
+    reach_review(client)
+    response = client.post(route, data=data, follow_redirects=True)
+
+    assert response.history[-1].status_code == 303
+    assert response.history[-1].location == f"/#{section}"
+    assert f'id="{section}"' in page_text(response)
 
 
 def test_variant_toggle_and_note(client):
@@ -178,6 +287,43 @@ def test_review_shows_verified_references(client):
     assert "https://www.zhihu.com/court/terms" in text
     assert "Royal Holloway" in text
     assert "香港中文大学" in text
+
+
+def test_verified_zhihu_sources_show_original_links(client):
+    sources = client.application.config["CASE"]["sources"]
+    question = sources["question"]
+    homepage = page_text(client.get("/"))
+    assert "知乎原问题" in homepage
+    assert f'href="{question["url"]}"' in homepage
+    assert question["title"] in homepage
+
+    review = page_text(reach_review(client))
+    for answer in sources["answers"]:
+        assert f'href="{answer["url"]}"' in review
+        assert f'{answer["author"]}的知乎原回答' in review
+        assert answer["summary"] in review
+        assert answer["supports"] in review
+    assert review.count("已核对</span>") == 2
+
+
+def test_pending_zhihu_sources_show_status_without_link(client):
+    sources = client.application.config["CASE"]["sources"]
+    question = sources["question"]
+    pending_answer, verified_answer = sources["answers"]
+    pending_reference = sources["references"][0]
+    question["status"] = pending_answer["status"] = pending_reference["status"] = "pending"
+
+    homepage = page_text(client.get("/"))
+    assert "待核对" in homepage
+    assert question["url"] not in homepage
+
+    review = page_text(reach_review(client))
+    assert pending_answer["topic"] in review
+    assert pending_answer["url"] not in review
+    assert pending_answer["summary"] not in review
+    assert pending_reference["url"] not in review
+    assert review.count("待核对") == 2
+    assert f'href="{verified_answer["url"]}"' in review
 
 
 @pytest.mark.parametrize(

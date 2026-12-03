@@ -151,29 +151,29 @@
   ],
   "sources": {
     "question": {
-      "title": null,
-      "url": null,
-      "status": "pending",
-      "note": "首演用的知乎原问题与两条答主观点仍在核对，接入后在此填写作者、直达链接与短转述。"
+      "title": "河南财大就「教师赵某彦被举报性骚扰女生」一事发布通报，称已成立专项调查组，事件有哪些值得关注的信息？",
+      "url": "https://www.zhihu.com/question/2103083334569911202",
+      "status": "verified",
+      "note": "这则讨论提供了临时安排与后续核查的参考。本局社团情境为虚构演练。"
     },
     "answers": [
       {
         "id": "answer_participation",
         "topic": "核查期间怎样保障当事人继续参与",
-        "author": null,
-        "url": null,
-        "quote": null,
-        "supports": "对应「保留领队、相关联络改走独立渠道」里先处理参与需求的那条理由。",
-        "status": "pending"
+        "author": "专业刑事律师",
+        "url": "https://www.zhihu.com/question/2103095818081325335/answer/2104831732767897048",
+        "summary": "答主提醒，核查期间要关注举报人是否有匿名渠道，能否避免与被举报人接触，以及遭报复时能否追责。",
+        "supports": "投诉人想继续参加迎新，又需要避免直接接触领队。因此本局安排独立联络员，并允许私下申请换组。",
+        "status": "verified"
       },
       {
         "id": "answer_public_vs_finding",
         "topic": "为什么公开信息与核查结论需要区分",
-        "author": null,
-        "url": null,
-        "quote": null,
-        "supports": "对应复盘里「公告能确认什么」与「核查结论」需要分开的那条理由。",
-        "status": "pending"
+        "author": "网络犯罪辩护黄律",
+        "url": "https://www.zhihu.com/question/2103083334569911202/answer/2103136987670639128",
+        "summary": "答主把校方用通报回应关切与后续查清事实分开，指出判断还要核对材料并听取双方说法。",
+        "supports": "群成员可能把临时换领队理解成投诉已查实。公告能确认本场分工，投诉仍待独立核实。",
+        "status": "verified"
       }
     ],
     "references": [
