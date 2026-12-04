@@ -1,0 +1,563 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://standpoint-life.local/schemas/generation-output-v1.json",
+  "title": "Standpoint Life Two-Act Generation Output V1",
+  "description": "Version 1 terminal output contract for two-act perspective generation (ready, insufficient_material, or error).",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/ready_response"
+    },
+    {
+      "$ref": "#/$defs/insufficient_material_response"
+    },
+    {
+      "$ref": "#/$defs/error_response"
+    }
+  ],
+  "$defs": {
+    "non_empty_string": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "non_empty_string_array": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/non_empty_string"
+      }
+    },
+    "role": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "target_stance_id",
+        "perspective",
+        "is_composite",
+        "claim_ids"
+      ],
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "target_stance_id": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "perspective": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "is_composite": {
+          "type": "boolean"
+        },
+        "composite_note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "claim_ids": {
+          "$ref": "#/$defs/non_empty_string_array"
+        }
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "text",
+        "kind",
+        "evidence_ids"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "text": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "reported",
+            "inferred",
+            "setting"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/non_empty_string"
+          }
+        },
+        "basis": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "reported",
+                  "inferred"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "evidence_ids": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "inferred"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "basis"
+            ],
+            "properties": {
+              "basis": {
+                "$ref": "#/$defs/non_empty_string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "description",
+        "claim_ids"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "description": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "claim_ids": {
+          "$ref": "#/$defs/non_empty_string_array"
+        }
+      }
+    },
+    "ending": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "result",
+        "claim_ids",
+        "still_unknown"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "result": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "claim_ids": {
+          "$ref": "#/$defs/non_empty_string_array"
+        },
+        "still_unknown": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/non_empty_string"
+          }
+        }
+      }
+    },
+    "act2_option": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "ending"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "label": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "ending": {
+          "$ref": "#/$defs/ending"
+        }
+      }
+    },
+    "act2": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "situation",
+        "claim_ids",
+        "uses_change_id",
+        "constraint",
+        "options"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "situation": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "claim_ids": {
+          "$ref": "#/$defs/non_empty_string_array"
+        },
+        "uses_change_id": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "constraint": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/act2_option"
+          }
+        }
+      }
+    },
+    "act1_option": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "change",
+        "act2"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "label": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "change": {
+          "$ref": "#/$defs/change"
+        },
+        "act2": {
+          "$ref": "#/$defs/act2"
+        }
+      }
+    },
+    "act1": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "situation",
+        "claim_ids",
+        "options"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "situation": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "claim_ids": {
+          "$ref": "#/$defs/non_empty_string_array"
+        },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/act1_option"
+          }
+        }
+      }
+    },
+    "game": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "claims",
+        "act1"
+      ],
+      "properties": {
+        "role": {
+          "$ref": "#/$defs/role"
+        },
+        "claims": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/claim"
+          }
+        },
+        "act1": {
+          "$ref": "#/$defs/act1"
+        }
+      }
+    },
+    "source_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "url",
+        "attribution",
+        "account_id",
+        "text",
+        "kind"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "url": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "attribution": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "account_id": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "text": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "original_excerpt",
+            "checked_paraphrase",
+            "search_summary"
+          ]
+        },
+        "time_note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "limits": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "supported_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "evidence_ids"
+      ],
+      "properties": {
+        "text": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "evidence_ids": {
+          "$ref": "#/$defs/non_empty_string_array"
+        }
+      }
+    },
+    "gap_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "detail",
+        "impact"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "perspective",
+            "first_choice",
+            "later_constraint"
+          ]
+        },
+        "detail": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "impact": {
+          "$ref": "#/$defs/non_empty_string"
+        }
+      }
+    },
+    "error_detail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "retryable",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "enum": [
+            "invalid_input",
+            "configuration_error",
+            "timeout",
+            "rate_limited",
+            "provider_unavailable",
+            "invalid_output"
+          ]
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "message": {
+          "$ref": "#/$defs/non_empty_string"
+        }
+      }
+    },
+    "ready_response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "request_id",
+        "material_version",
+        "status",
+        "game_id",
+        "game",
+        "sources"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "request_id": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "material_version": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "status": {
+          "const": "ready"
+        },
+        "game_id": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "game": {
+          "$ref": "#/$defs/game"
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/source_item"
+          }
+        }
+      }
+    },
+    "insufficient_material_response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "request_id",
+        "material_version",
+        "status",
+        "supported",
+        "gaps",
+        "source_ids"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "request_id": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "material_version": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "status": {
+          "const": "insufficient_material"
+        },
+        "supported": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/supported_item"
+          }
+        },
+        "gaps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/gap_item"
+          }
+        },
+        "source_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/non_empty_string"
+          }
+        }
+      }
+    },
+    "error_response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "request_id",
+        "material_version",
+        "status",
+        "error"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "material_version": {
+          "type": "string"
+        },
+        "status": {
+          "const": "error"
+        },
+        "error": {
+          "$ref": "#/$defs/error_detail"
+        }
+      }
+    }
+  }
+}
