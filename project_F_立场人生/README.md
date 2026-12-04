@@ -1,14 +1,14 @@
-# 立场人生 · 首演 Demo
+# 立场人生 · 生成版底座
 
-把一条有分歧的知乎问题变成一局可以亲手做决定的换位练习。当前是比赛首版的**本地可玩版本**：一题、两种规则、每种规则两种现场处置。
+知乎黑客松 S3（**AI × 知识与探索**）参赛项目。旧版「社团投诉」Demo 已停用并归档于[旧版归档摘要](docs/old_version.md)；当前目录已瘦身为生成版精简底座，等待按[技术架构与并行开发](docs/技术架构与并行开发.md)接入四大模块（`sources/`、`generation/`、`templates/generated/`、SQLite 持久化）。
 
-- 当前状态：本地四路径可玩，知乎材料与预写追问分支校验已验收，62 项自动测试通过。未接真实 AI、未上公网。
-- 产品方案：[产品设计书](产品设计书.md) · 首演案例：[说明](首演案例_社团投诉.md) / [JSON](cases/club_report.json)
-- 开发计划与协作方式：[开发流程](开发流程.md) · 交接：[handoff.md](handoff.md)
+- **产品与决策**：[产品设计书](产品设计书.md) · [产品决策](docs/decisions-product.md) · [技术选型（方案 A）](docs/decisions-tech.md)
+- **开发契约与分工**：[开发流程](开发流程.md) · [AI 两幕生成任务书](docs/开发任务书_AI生成两幕.md) · [高额彩礼首演材料](docs/首演取材_高额彩礼.md)
+- **项目交接**：[handoff.md](handoff.md)
 
 ## 启动
 
-需要 Python 3.9+（本机 3.9.19 验证通过）。
+需要 Python 3.9+（本机 3.9 验证，公网容器用 3.12）。
 
 ```bash
 cd "project_F_立场人生"
@@ -18,71 +18,35 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-# 运行
+# 运行骨架
 python app.py
 ```
 
-浏览器打开 <http://127.0.0.1:8000>。
-
-**手机同 Wi-Fi 测试**：服务监听 `0.0.0.0:8000`。先查本机局域网 IP：
-
-```bash
-ipconfig getifaddr en0     # 例如 172.20.200.96
-```
-
-手机浏览器打开 `http://<上面的 IP>:8000`。
-
-端口可用环境变量改：`PORT=8080 python app.py`。
+浏览器打开 <http://127.0.0.1:8000>，健康检查地址为 <http://127.0.0.1:8000/healthz>。端口可用 `PORT=8080 python app.py` 调整。
 
 ## 测试
 
 ```bash
-.venv/bin/pytest -q
+PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:capture -p no:cacheprovider
 ```
 
-当前 62 项，覆盖四路径、状态机、复盘定位、会话容量、材料状态和追问分支校验。浏览器复验步骤见[验收记录](docs/验收记录.md)。
+当前包含冒烟测试 [tests/test_app.py](tests/test_app.py)，验证 `create_app()`、`/healthz`、首页及样式可正常加载。（注：本机默认 pytest 输出捕获在 `readline` 初始化阶段会崩溃，需加 `-p no:capture -p no:cacheprovider`）。
 
-## 这一版能玩什么
-
-1. **选题投票**：可打开知乎原问题，查看两条规则各自保护什么，并写一句首票理由。
-2. **换位处置**：成为受规则影响的角色，从两件现场能做的事里选一件。
-3. **处置结果**：分别显示公开公告、群成员猜测、核查状态；影响记录带「已发生 / 已发出 / 待确认」标签。
-4. **回到自己**：先独立写一句解释，再展开复盘。
-5. **复盘**：预写追问 + 依据卡片、群里看得到 vs 本局核对记录、首票与处置回放、材料出处、补写、维持 / 加条件 / 改票（另存）、单条件变式、重玩。
-
-四条路径全部可达复盘，且核查状态始终为「待核实」。
-
-页面标有各字段的 UTF-8 字节上限。常用汉字一般占 3 字节，许多 emoji 占 4 字节或更多。输入超限时，可缩短后重新提交，已保存的回合信息仍可读取。
-
-## 还没做（按计划顺序）
-
-| 项 | 说明 |
-| --- | --- |
-| 真实 AI 追问 | 当前显示标好的「预写核对提示」；接入方式见开发流程阶段 2 |
-| 公网部署与手机真机验收 | 阶段 2 |
-| 首票理由点选选项 | 产品文案待定；当前为规则卡理由 + 自填一句 |
-| 真人纸测、90 秒录屏、提报 | 阶段 4–5 |
-
-## 目录
+## 当前目录
 
 ```text
-app.py                  Flask 入口：路由与会话
-engine.py               规则引擎：读案例、校验、算四条路径、组装视图
-ai.py                   模型调用适配草稿，待接入和测试
-cases/club_report.json  首演案例：全部文案、规则、动作、影响、追问、材料状态
-templates/              base + 五个步骤页面（vote/act/result/reflect/review）
-static/style.css        移动优先样式
-tests/                  test_engine.py + test_flows.py
-docs/验收记录.md         阶段验收证据
-requirements.txt        Flask 3.1.3、pytest 8.4.2
-.env.example            环境变量示例（项目不自动读取 .env）
+app.py                      Flask 最小骨架（create_app、/、/healthz）
+templates/base.html         通用 HTML 壳
+templates/index.html        生成版待接入占位页
+static/style.css            360px 移动优先样式表
+tests/test_app.py           骨架冒烟测试
+docs/                       产品/技术决策、开发任务书、架构分工、首演取材与验收记录
+requirements.txt            当前仅含 Flask 3.1.3、pytest 8.4.2
+.env.example                服务端环境变量示例（不写密钥）
+.dockerignore               构建容器镜像时排除素材、文档与本地缓存
 ```
 
-## 数据与换题
+## 安全与配置
 
-所有剧情文案、编号、追问候选都在 `cases/club_report.json`；页面只渲染引擎算出来的结果。换一道题原则上只需新增一份 JSON 并改 `app.py` 里的 `DEFAULT_CASE`（阶段 5 会验证）。
-
-## 安全
-
-- 模型密钥只放服务端环境变量（本地 `export`，线上平台环境变量）；`.env` 已被 `.gitignore` 忽略。
-- 本项目当前不调用任何外部模型接口。
+- 模型密钥（`OPENAI_API_KEY`）与知乎密钥（`ZHIHU_ACCESS_SECRET`）仅经服务端环境变量注入，`.env` 已被 `.gitignore` 忽略。
+- 本地 Mac 调试知乎开放平台统一使用仓库根目录包装器 `../tools/zhihu-cli.sh <子命令>`。

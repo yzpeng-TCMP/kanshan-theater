@@ -1,0 +1,17 @@
+.venv/
+venv/
+.git/
+.agents/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+.DS_Store
+.env
+.env.*
+*.log
+*.tmp
+instance/
+cover_art_design/
+docs/
+tests/
+skills-lock.json
