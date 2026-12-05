@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from copy import deepcopy
 
 import pytest
@@ -146,3 +147,23 @@ def test_prompts_contain_json_and_exclude_hardcoded_story_examples():
     ):
         for term in forbidden_terms:
             assert term not in system_prompt
+
+
+def test_generation_prompt_carries_inference_guidance_and_retry_instruction():
+    pkg = make_valid_input()
+    _, first_user = build_generation_messages(pkg)
+    first_payload = json.loads(first_user)
+    assert "原则性区别" in first_payload["guidance"]
+    assert "推断" in first_payload["guidance"]
+    assert "retry_instruction" not in first_payload
+
+    _, retry_user = build_generation_messages(
+        pkg,
+        retry_feedback=["composite_flag_mismatch: role.is_composite is false"],
+    )
+    retry_payload = json.loads(retry_user)
+    assert retry_payload["previous_validation_errors"] == [
+        "composite_flag_mismatch: role.is_composite is false"
+    ]
+    assert "is_composite" in retry_payload["retry_instruction"]
+    assert "insufficient_material" in retry_payload["retry_instruction"]
