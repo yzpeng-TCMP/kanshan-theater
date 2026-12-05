@@ -328,9 +328,10 @@ button,
 
 .waiting-box {
   padding: 16px;
-  border: 1px solid #cfe0ff;
+  border: 1px solid #dfcca8;
   border-radius: 12px;
-  background: #f5f9ff;
+  background: #faf5ea;
+  overflow-wrap: anywhere;
 }
 
 .preview-mode-group {

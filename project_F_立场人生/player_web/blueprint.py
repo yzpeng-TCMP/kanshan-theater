@@ -23,6 +23,7 @@ from generation.contracts import (
     STATUS_ERROR,
     STATUS_INSUFFICIENT,
     STATUS_READY,
+    TERMINAL_STATUSES,
     normalize_reason,
 )
 from generation.presets import GAP_EXAMPLE_01_INPUT
@@ -287,7 +288,11 @@ def create_generated_blueprint(
         if sub is None:
             return jsonify({"ok": False, "error": "not_found"}), 404
         status = sub.outcome["status"]
-        next_url = url_for("generated.result", req_id=req_id)
+        next_url = (
+            url_for("generated.result", req_id=req_id)
+            if status in TERMINAL_STATUSES
+            else url_for("generated.waiting", req_id=req_id)
+        )
         return jsonify(
             {
                 "ok": True,
@@ -303,6 +308,8 @@ def create_generated_blueprint(
         if sub is None:
             return _missing_submission_redirect()
         status = sub.outcome["status"]
+        if status not in TERMINAL_STATUSES:
+            return redirect(url_for("generated.waiting", req_id=req_id))
         if status == STATUS_READY:
             return redirect(url_for("generated.act1", req_id=req_id))
         if status == STATUS_INSUFFICIENT:

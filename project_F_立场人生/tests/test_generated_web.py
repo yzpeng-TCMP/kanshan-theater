@@ -3,11 +3,17 @@
 from __future__ import annotations
 
 import re
+from pathlib import Path
+
+from flask import Flask
 
 from app import create_app
 from generation.presets import GAP_EXAMPLE_01_INPUT
 from generation.validators import validate_input_package, validate_output_contract
+from player_web import create_generated_blueprint
+from player_web.blueprint import PreviewSubmission
 from player_web.preview_samples import (
+    HIGH_BRIDE_PRICE_BALLOT_QUESTION,
     build_preview_error_payload,
     build_preview_gap_payload,
     build_preview_ready_payload,
@@ -101,11 +107,103 @@ def test_blank_reason_submission_and_invalid_vote_handling():
     assert "查看已准备好的演练结果" in wait_html
     assert "你未填写具体理由" in wait_html
     assert f"/play/api/status/{req_id}" in wait_html
+    assert "AI Thinking · 正在思考并编排剧本" in wait_html
+    assert "20～35 秒（约半分钟）" in wait_html
+    assert "后续切幕与结局将瞬间切换，无需再次等待" in wait_html
+    assert "本次请求已锁定" in wait_html
+    assert 'data-is-preview="1"' in wait_html
+    assert "已思考 00 秒 / 预计约 30 秒" in wait_html
+    assert "正在梳理知乎当事人的处境与时间线…" in wait_html
+    assert "本次推演较复杂，仍在正常处理中" in wait_html
 
     status_json = client.get(f"/play/api/status/{req_id}").get_json()
     assert status_json["ok"] is True
     assert status_json["status"] == "ready"
     assert status_json["next_url"].endswith(f"/play/result/{req_id}")
+
+
+def test_waiting_page_real_mode_pending_and_terminal_transition():
+    class _StubRealBackend:
+        is_preview = False
+
+        def __init__(self) -> None:
+            self.status = "pending"
+            self.ready_payload = build_preview_ready_payload(
+                stance_id="pay_first", request_id="real_req_01"
+            )
+
+        def get_ballot_question(self):
+            return HIGH_BRIDE_PRICE_BALLOT_QUESTION
+
+        def register_vote(self, *, stance_id: str, reason, preview_mode: str = "ready") -> str:
+            return "real_req_01"
+
+        def get_submission(self, req_id: str):
+            if req_id != "real_req_01":
+                return None
+            if self.status == "pending":
+                outcome = {"status": "pending"}
+                sources_by_id = {}
+            else:
+                outcome = self.ready_payload
+                sources_by_id = {s["id"]: s for s in self.ready_payload["sources"]}
+            return PreviewSubmission(
+                request_id=req_id,
+                question=HIGH_BRIDE_PRICE_BALLOT_QUESTION,
+                vote={"stance_id": "pay_first", "reason": None},
+                outcome=outcome,
+                sources_by_id=sources_by_id,
+                preview_mode="ready",
+            )
+
+        def retry_submission(self, req_id: str):
+            return req_id
+
+    project_root = Path(__file__).resolve().parent.parent
+    backend = _StubRealBackend()
+    app = Flask(
+        __name__,
+        template_folder=str(project_root / "templates"),
+        static_folder=str(project_root / "static"),
+    )
+    app.secret_key = "test-secret"
+    app.config["TESTING"] = True
+    app.register_blueprint(create_generated_blueprint(backend=backend))
+
+    @app.get("/")
+    def index():
+        return "home"
+
+    client = app.test_client()
+
+    wait_resp = client.get("/play/waiting/real_req_01")
+    assert wait_resp.status_code == 200
+    wait_html = wait_resp.get_data(as_text=True)
+    assert 'data-is-preview="0"' in wait_html
+    assert 'data-poll-url="/play/api/status/real_req_01"' in wait_html
+    assert 'data-ready-transition-slot="enter_act1"' in wait_html
+    assert "刷新查看生成进度" in wait_html
+
+    pending_status = client.get("/play/api/status/real_req_01").get_json()
+    assert pending_status["ok"] is True
+    assert pending_status["status"] == "pending"
+    assert pending_status["next_url"].endswith("/play/waiting/real_req_01")
+
+    # 仍在 pending 时手动点结果入口，安全回跳等待页而非崩溃
+    still_waiting = client.get("/play/result/real_req_01")
+    assert still_waiting.status_code == 302
+    assert still_waiting.headers["Location"].endswith("/play/waiting/real_req_01")
+
+    # 进入 ready 终态后，状态接口指向 result，访问 result 进入第一幕
+    backend.status = "ready"
+    ready_status = client.get("/play/api/status/real_req_01").get_json()
+    assert ready_status["ok"] is True
+    assert ready_status["status"] == "ready"
+    assert ready_status["next_url"].endswith("/play/result/real_req_01")
+
+    go_act1 = client.get("/play/result/real_req_01")
+    assert go_act1.status_code == 302
+    assert go_act1.headers["Location"].endswith("/play/game/real_req_01/act1")
 
 
 def test_act1_and_act2_branch_divergence_composite_role_and_no_spoilers():

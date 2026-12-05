@@ -1,4 +1,4 @@
-/* 《立场人生》模拟小剧场前端交互：开演幕布收尾与切幕 GIF 插播调度 */
+/* 《立场人生》模拟小剧场前端交互：开演幕布收尾、切幕 GIF 插播调度与候场进度轮询 */
 (function () {
   var reducedMotion =
     window.matchMedia &&
@@ -199,8 +199,179 @@
         }
       }
     });
+
+    return {
+      playTransition: playTransition,
+    };
+  }
+
+  function initWaitingMonitor(transitionApi) {
+    var box = document.querySelector('[data-waiting-monitor]');
+    if (!box) return;
+
+    var elapsedEl = box.querySelector('[data-waiting-elapsed]');
+    var phaseEl = box.querySelector('[data-waiting-phase]');
+    var overtimeEl = box.querySelector('[data-waiting-overtime]');
+    var stepDots = box.querySelectorAll('[data-waiting-step]');
+
+    var isPreview = box.getAttribute('data-is-preview') === '1';
+    var pollUrl = box.getAttribute('data-poll-url') || '';
+    var fallbackResultUrl = box.getAttribute('data-result-url') || '';
+    var readySlot = box.getAttribute('data-ready-transition-slot') || 'enter_act1';
+
+    var POLL_INTERVAL_MS = 2500;
+    var TERMINAL_STATUSES = {
+      ready: true,
+      insufficient_material: true,
+      error: true,
+    };
+
+    var startedAt = Date.now();
+    var elapsedTimer = null;
+    var pollTimer = null;
+    var stopped = false;
+    var inFlight = false;
+
+    function formatTwoDigits(sec) {
+      return sec < 10 ? '0' + sec : String(sec);
+    }
+
+    function resolvePhase(sec) {
+      if (sec < 8) {
+        return {
+          index: 0,
+          text: '正在梳理知乎当事人的处境与时间线…',
+        };
+      }
+      if (sec < 20) {
+        return {
+          index: 1,
+          text: 'AI 正在推演第一幕取舍与第二幕后续分支…',
+        };
+      }
+      return {
+        index: 2,
+        text: '正在独立复核出处与防剧透规则，马上开场…',
+      };
+    }
+
+    function renderWaitingProgress() {
+      if (stopped) return;
+      var elapsedSec = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+      var phase = resolvePhase(elapsedSec);
+
+      if (elapsedEl) {
+        elapsedEl.textContent =
+          '已思考 ' + formatTwoDigits(elapsedSec) + ' 秒 / 预计约 30 秒';
+      }
+      if (phaseEl) {
+        phaseEl.textContent = phase.text;
+      }
+      for (var i = 0; i < stepDots.length; i++) {
+        var dot = stepDots[i];
+        var isActive = i <= phase.index;
+        var isCurrent = i === phase.index;
+        dot.classList.toggle('is-active', isActive);
+        dot.classList.toggle('is-current', isCurrent);
+      }
+      if (overtimeEl) {
+        if (elapsedSec >= 45) {
+          overtimeEl.removeAttribute('hidden');
+        } else {
+          overtimeEl.setAttribute('hidden', 'hidden');
+        }
+      }
+    }
+
+    function stopTimers() {
+      stopped = true;
+      if (elapsedTimer) {
+        window.clearInterval(elapsedTimer);
+        elapsedTimer = null;
+      }
+      if (pollTimer) {
+        window.clearTimeout(pollTimer);
+        pollTimer = null;
+      }
+    }
+
+    function navigateWithStatus(status, targetUrl) {
+      if (!targetUrl) return;
+      stopTimers();
+      if (status === 'ready') {
+        if (phaseEl) {
+          phaseEl.textContent = '剧本已准备就绪，即将开场…';
+        }
+        if (transitionApi && typeof transitionApi.playTransition === 'function') {
+          transitionApi.playTransition(readySlot, function () {
+            window.location.assign(targetUrl);
+          });
+          return;
+        }
+      } else if (phaseEl) {
+        phaseEl.textContent = '已取得最新状态，正在跳转…';
+      }
+      window.location.assign(targetUrl);
+    }
+
+    function scheduleNextPoll() {
+      if (stopped || isPreview || !pollUrl || typeof window.fetch !== 'function') {
+        return;
+      }
+      pollTimer = window.setTimeout(pollOnce, POLL_INTERVAL_MS);
+    }
+
+    function pollOnce() {
+      if (stopped || inFlight || isPreview || !pollUrl) return;
+      inFlight = true;
+      window
+        .fetch(pollUrl, {
+          method: 'GET',
+          credentials: 'same-origin',
+          cache: 'no-store',
+          headers: { Accept: 'application/json' },
+        })
+        .then(function (resp) {
+          if (!resp.ok) return null;
+          return resp.json();
+        })
+        .then(function (data) {
+          inFlight = false;
+          if (stopped) return;
+          if (data && data.ok === true && data.status && TERMINAL_STATUSES[data.status]) {
+            navigateWithStatus(data.status, data.next_url || fallbackResultUrl);
+            return;
+          }
+          scheduleNextPoll();
+        })
+        .catch(function () {
+          inFlight = false;
+          scheduleNextPoll();
+        });
+    }
+
+    function startMonitor() {
+      stopTimers();
+      stopped = false;
+      inFlight = false;
+      startedAt = Date.now();
+      renderWaitingProgress();
+      elapsedTimer = window.setInterval(renderWaitingProgress, 1000);
+      if (!isPreview && pollUrl) {
+        scheduleNextPoll();
+      }
+    }
+
+    startMonitor();
+    window.addEventListener('pagehide', stopTimers);
+    window.addEventListener('pageshow', function (event) {
+      if (event && event.persisted) {
+        startMonitor();
+      }
+    });
   }
 
   initCurtainOverlay();
-  initTransitionInterlude();
+  var transitionApi = initTransitionInterlude();
+  initWaitingMonitor(transitionApi);
 })();

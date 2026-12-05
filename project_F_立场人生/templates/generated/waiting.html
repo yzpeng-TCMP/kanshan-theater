@@ -26,11 +26,45 @@
     class="waiting-box"
     role="status"
     aria-live="polite"
+    data-waiting-monitor
+    data-is-preview="{{ '1' if view.is_preview else '0' }}"
     data-poll-url="{{ url_for('generated.status_api', req_id=view.request_id) }}"
+    data-result-url="{{ url_for('generated.result', req_id=view.request_id) }}"
+    data-ready-transition-slot="enter_act1"
   >
-    <span class="tag tag-pending">处理中 · 防止重复生成</span>
-    <p><strong>正在对照材料校验另一方的两幕与四条路径……</strong></p>
-    <p class="hint">本次请求已锁定（编号 <code>{{ view.request_id }}</code>）。刷新本页或重复点击不会发起第二次生成。</p>
+    <div class="waiting-status-head">
+      <span class="waiting-status-badge">
+        <span class="thinking-dot" aria-hidden="true"></span>
+        <span>AI Thinking · 正在思考并编排剧本</span>
+      </span>
+      <span class="waiting-elapsed" data-waiting-elapsed>已思考 00 秒 / 预计约 30 秒</span>
+    </div>
+
+    <p class="waiting-lead">
+      AI 正在对照知乎原文思考并校对另一方的两幕与 4 条路径，大约需要 20～35 秒（约半分钟），请稍候勿关页面。
+    </p>
+
+    <div class="waiting-phase-row">
+      <span class="waiting-step-dots" aria-hidden="true">
+        <span class="waiting-step-dot is-active is-current" data-waiting-step="0"></span>
+        <span class="waiting-step-dot" data-waiting-step="1"></span>
+        <span class="waiting-step-dot" data-waiting-step="2"></span>
+      </span>
+      <p class="waiting-phase-text" data-waiting-phase>正在梳理知乎当事人的处境与时间线…</p>
+    </div>
+
+    <p class="waiting-overtime" data-waiting-overtime hidden>
+      本次推演较复杂，仍在正常处理中，也可点击下方按钮手动刷新进度。
+    </p>
+
+    <div class="waiting-notes">
+      <p class="waiting-reassure">
+        开局一次性生成并固定全部两幕，进入第一幕后，后续切幕与结局将瞬间切换，无需再次等待。
+      </p>
+      <p class="hint waiting-lock-note">
+        本次请求已锁定（编号 <code>{{ view.request_id }}</code>）。刷新本页或重复点击不会发起第二次生成。
+      </p>
+    </div>
   </div>
 
   <div class="cta-stack">
@@ -46,7 +80,6 @@
       <a
         class="primary btn-link"
         href="{{ url_for('generated.result', req_id=view.request_id) }}"
-        data-transition-slot="enter_act1"
       >
         刷新查看生成进度
       </a>
