@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% from "generated/_claims_list.html" import render_claims %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='generated/generated.css') }}">
+{% endblock %}
+
+{% block content %}
+{% include "generated/_preview_banner.html" %}
+
+<section class="card">
+  <p class="eyebrow">两幕结局与复盘</p>
+  <span class="tag tag-done">已完成本路径两次选择</span>
+  <h1>这次决定引出的后续</h1>
+  <p>{{ view.ending.result }}</p>
+
+  <div class="unknown-box">
+    <strong>以下情况在现有材料中没有交代（保留为未知）</strong>
+    {% if view.ending.still_unknown %}
+      <ul>
+        {% for item in view.ending.still_unknown %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="hint">本路径结果未列出额外未知项，具体成立边界请对照下方出处。</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="card">
+  <h2>回到你的首票与原问题</h2>
+  <p><strong>原问题：</strong>{{ view.question.title }}</p>
+  <div class="question-link-box">
+    <a href="{{ view.question.url }}" target="_blank" rel="noopener noreferrer">点击回看知乎原问题</a>
+  </div>
+
+  <div class="saved">
+    <p><strong>你最初投给了：</strong>{{ view.vote.stance_label }}</p>
+    {% if view.vote.has_reason %}
+      <blockquote class="quote original-words">
+        <p><strong>你当时的原话：</strong>{{ view.vote.reason }}</p>
+      </blockquote>
+    {% else %}
+      <p class="hint">你投首票时未填写理由，直接进入了「{{ view.role.target_stance_label }}」一方的处境。</p>
+    {% endif %}
+  </div>
+
+  <p class="hint">
+    本局你跟随了「{{ view.role.label }}」，看到了对方的顾虑：{{ view.role.perspective }}
+  </p>
+  {% if view.role.is_composite %}
+    <div class="composite-box">
+      <span class="tag tag-ai">综合角色出处说明</span>
+      <p>{{ view.role.composite_note }}</p>
+    </div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>本路径两幕回放</h2>
+  <ol class="replay-list">
+    <li class="replay-step">
+      <p class="replay-step-title">1. 第一幕处境与你的选择</p>
+      <p>{{ view.replay.act1_situation }}</p>
+      <p><strong>你的选择：</strong>{{ view.replay.opt1_label }}</p>
+    </li>
+    <li class="replay-step">
+      <p class="replay-step-title">2. 留下的具体变化</p>
+      <p>{{ view.replay.change_description }}</p>
+    </li>
+    <li class="replay-step">
+      <p class="replay-step-title">3. 第二幕新处境、约束与你的决定</p>
+      <p>{{ view.replay.act2_situation }}</p>
+      <p><strong>核心约束：</strong>{{ view.replay.act2_constraint }}</p>
+      <p><strong>你的决定：</strong>{{ view.replay.opt2_label }}</p>
+    </li>
+    <li class="replay-step">
+      <p class="replay-step-title">4. 后续结果</p>
+      <p>{{ view.ending.result }}</p>
+    </li>
+  </ol>
+
+  {{ render_claims(view.path_claims, title="本路径用到的关键顾虑、自述与推演", show_source_links=true) }}
+</section>
+
+<section class="card">
+  <h2>知乎原文出处（本路径逐条回查）</h2>
+  {% for src in view.path_sources %}
+    <article class="source-item" id="source-{{ src.id }}">
+      <div class="source-item-head">
+        <span class="person">[{{ src.id }}] {{ src.attribution }}</span>
+        <span class="tag">{{ src.kind_label }}</span>
+      </div>
+      <p>{{ src.text }}</p>
+      {% if src.time_note %}
+        <p class="hint"><strong>时间先后：</strong>{{ src.time_note }}</p>
+      {% endif %}
+      {% if src.limits %}
+        <p class="hint"><strong>采用边界：</strong>{{ src.limits }}</p>
+      {% endif %}
+      {% if src.used_for %}
+        <div class="claims-block">
+          <p class="claims-title">对应本路径中的顾虑与节点</p>
+          <ul class="context-list">
+            {% for u in src.used_for %}
+              <li>
+                <span class="kind-badge">{{ u.kind_label }}</span>
+                <span>[{{ u.stage_label }}] {{ u.claim_text }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+      <p>
+        <a class="source-link" href="{{ src.url }}" target="_blank" rel="noopener noreferrer">
+          打开原回答 / 原文链接
+        </a>
+      </p>
+    </article>
+  {% endfor %}
+
+  <div class="cta-stack">
+    <a class="primary btn-link" href="{{ url_for('generated.act1', req_id=view.request_id) }}">
+      重走第一幕，试试另一条路径
+    </a>
+    <a class="secondary btn-link" href="{{ url_for('generated.ballot') }}">
+      回到带题页换另一边立场
+    </a>
+  </div>
+</section>
+{% endblock %}

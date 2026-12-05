@@ -12,6 +12,8 @@ from typing import Any, Mapping, Optional
 
 from flask import Flask, render_template
 
+from player_web import create_generated_blueprint
+
 
 def create_app(test_config: Optional[Mapping[str, Any]] = None) -> Flask:
     """创建并配置 Flask 应用实例。"""
@@ -19,6 +21,9 @@ def create_app(test_config: Optional[Mapping[str, Any]] = None) -> Flask:
     app.secret_key = os.environ.get("SECRET_KEY", "standpoint-dev-secret-change-me")
     if test_config:
         app.config.update(test_config)
+
+    # 后续 D 集成时，仅需将 SQLite + 生成任务的 Backend 实现传入 create_generated_blueprint(backend=...)。
+    app.register_blueprint(create_generated_blueprint())
 
     @app.get("/")
     def index():

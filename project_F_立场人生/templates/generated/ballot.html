@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='generated/generated.css') }}">
+{% endblock %}
+
+{% block content %}
+{% include "generated/_preview_banner.html" %}
+
+<section class="card">
+  <p class="eyebrow">带题并投首票</p>
+  <h1>{{ view.question.title }}</h1>
+  {% if view.question.background %}
+    <p class="lede">{{ view.question.background }}</p>
+  {% endif %}
+  <div class="question-link-box">
+    <span>原问题入口：</span>
+    <a href="{{ view.question.url }}" target="_blank" rel="noopener noreferrer">{{ view.question.url }}</a>
+  </div>
+</section>
+
+<section class="card">
+  <h2>{{ view.question.ballot_prompt }}</h2>
+  {{ validation_message("ballot") }}
+
+  <form method="post" action="{{ url_for('generated.submit_vote') }}" data-single-submit>
+    {% for stance in view.question.stances %}
+      <label class="option">
+        <input
+          type="radio"
+          name="stance_id"
+          value="{{ stance.id }}"
+          {% if view.selected_stance_id == stance.id %}checked{% endif %}
+          required
+        >
+        <span class="option-body">
+          <span class="option-title">{{ stance.label }}</span>
+        </span>
+      </label>
+    {% endfor %}
+
+    <label class="field">
+      <span>我这样选，是因为……（选填，留空可直接提交）</span>
+      <textarea
+        name="reason"
+        rows="3"
+        placeholder="可写下你最在意的一点，或直接留空进入对方视角"
+      >{{ view.reason_text }}</textarea>
+    </label>
+
+    {% if view.is_preview and view.preview_modes %}
+      <div class="preview-mode-group">
+        <label for="preview_mode"><strong>预览终态切换</strong>（仅本地测试预览使用）</label>
+        <select id="preview_mode" name="preview_mode">
+          {% for item in view.preview_modes %}
+            <option value="{{ item.id }}" {% if view.preview_mode == item.id %}selected{% endif %}>
+              {{ item.label }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+    {% else %}
+      <input type="hidden" name="preview_mode" value="ready">
+    {% endif %}
+
+    <div class="cta-stack">
+      <button type="submit" class="primary" data-submit-button>投出首票，走进另一方视角</button>
+    </div>
+  </form>
+</section>
+
+<script>
+  (function () {
+    var form = document.querySelector('form[data-single-submit]');
+    if (!form) return;
+    var submitted = false;
+    form.addEventListener('submit', function (event) {
+      if (submitted) {
+        event.preventDefault();
+        return;
+      }
+      submitted = true;
+      var btn = form.querySelector('[data-submit-button]');
+      if (btn) {
+        btn.disabled = true;
+        btn.setAttribute('aria-busy', 'true');
+        btn.textContent = '正在提交首票，请稍候…';
+      }
+    });
+  })();
+</script>
+{% endblock %}

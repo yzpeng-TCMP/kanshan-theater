@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "generated/_claims_list.html" import render_claims %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='generated/generated.css') }}">
+{% endblock %}
+
+{% block content %}
+{% include "generated/_preview_banner.html" %}
+
+<section class="card change-card">
+  <p class="eyebrow">第一步行动留下的变化</p>
+  <p class="hint">你刚才在第一幕选择了：<strong>{{ view.chosen_opt1.label }}</strong></p>
+  <h2>眼下被改变了的条件</h2>
+  <p>{{ view.change.description }}</p>
+
+  {{ render_claims(view.change.claims, title="这一变化的依据标注", show_source_links=false) }}
+</section>
+
+<section class="card">
+  <p class="eyebrow">第二幕 · 在新条件下再做决定（{{ view.role.label }}）</p>
+  <h2>后来的处境</h2>
+  <p>{{ view.act2.situation }}</p>
+
+  <div class="constraint-box">
+    <span class="tag tag-pending">刚才的选择怎样影响眼前的办法与代价</span>
+    <p>{{ view.act2.constraint }}</p>
+  </div>
+
+  {{ render_claims(view.act2.claims, title="第二幕处境与约束标注", show_source_links=false) }}
+
+  <form class="choice-form" method="post" action="{{ url_for('generated.act2_choose', req_id=view.request_id) }}">
+    <input type="hidden" name="opt1" value="{{ view.chosen_opt1.id }}">
+    <p class="hint">在此条件下，你第二幕会怎么选？</p>
+    {% for opt in view.act2.options %}
+      <button type="submit" class="choice-button" name="option_id" value="{{ opt.id }}">
+        <span class="choice-step-label">第二幕行动 {{ loop.index }}</span>
+        {{ opt.label }}
+      </button>
+    {% endfor %}
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% macro render_claims(claims, title="依据与演练标注", show_source_links=false) -%}
+{% if claims %}
+<div class="claims-block">
+  <p class="claims-title">{{ title }}</p>
+  <ul class="claim-list">
+    {% for claim in claims %}
+    <li class="claim-item">
+      <div class="claim-meta">
+        <span class="kind-badge kind-{{ claim.kind }}">{{ claim.kind_label }}</span>
+        {% if claim.stages %}
+          <span class="hint">{{ claim.stages | join(" · ") }}</span>
+        {% endif %}
+      </div>
+      <p>{{ claim.text }}</p>
+      {% if claim.basis %}
+        <p class="claim-basis">推演条件：{{ claim.basis }}</p>
+      {% endif %}
+      {% if claim.sources %}
+        <p class="claim-sources-inline">
+          引用来源：
+          {% for src in claim.sources %}
+            {% if show_source_links and src.url %}
+              <a href="#source-{{ src.id }}">[{{ src.id }}] {{ src.attribution }}（{{ src.kind_label }}）</a>{% if not loop.last %}；{% endif %}
+            {% else %}
+              <span>[{{ src.id }}] {{ src.attribution }}（{{ src.kind_label }}）</span>{% if not loop.last %}；{% endif %}
+            {% endif %}
+          {% endfor %}
+        </p>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+{%- endmacro %}

@@ -1,0 +1,369 @@
+/* 《立场人生》生成版玩家网页样式（360px 移动优先，触控按钮高度 >= 44px） */
+
+.preview-banner {
+  padding: 12px 14px;
+  border: 1px dashed #c8b896;
+  border-radius: 12px;
+  background: #fbf6ea;
+  font-size: 13px;
+}
+
+.preview-banner-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.preview-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f0dfba;
+  color: #6b4909;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.preview-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.pill-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.pill-link.active,
+.pill-link:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.btn-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 12px 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button,
+.primary,
+.secondary,
+.choice-button,
+.source-link {
+  min-height: 44px;
+}
+
+.cta-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.question-link-box {
+  margin: 12px 0 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #faf7f0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.question-link-box a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  word-break: break-all;
+}
+
+.composite-box {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid #d5cdf6;
+  border-radius: 12px;
+  background: #f5f3ff;
+}
+
+.composite-box p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #3f337d;
+}
+
+.change-card {
+  border-left: 4px solid var(--accent);
+  background: #f7faff;
+}
+
+.constraint-box {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-left: 4px solid var(--pending);
+  border-radius: 10px;
+  background: #fff7f0;
+}
+
+.constraint-box p {
+  margin: 4px 0 0;
+}
+
+.claims-block {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.claims-title {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.claim-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.claim-item {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  font-size: 14px;
+}
+
+.claim-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.kind-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.kind-reported {
+  background: #e2f4ea;
+  color: #127a4b;
+}
+
+.kind-inferred {
+  background: #f3e8cf;
+  color: #7c5816;
+}
+
+.kind-setting {
+  background: #efe9dd;
+  color: #5e594f;
+}
+
+.claim-basis,
+.claim-sources-inline {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.choice-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.choice-button {
+  width: 100%;
+  padding: 13px 16px;
+  border: 1px solid #c9d9f6;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.choice-button:hover,
+.choice-button:focus-visible {
+  border-color: var(--accent);
+  background: #f4f8ff;
+}
+
+.choice-button:active {
+  background: #e7f0ff;
+}
+
+.choice-step-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 2px;
+}
+
+.option {
+  min-height: 44px;
+}
+
+.replay-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.replay-step {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.replay-step-title {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.replay-step p {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+
+.source-item {
+  margin: 10px 0 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.source-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.source-link {
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.unknown-box {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #eed9b7;
+  border-radius: 10px;
+  background: #fdf8ee;
+}
+
+.unknown-box ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 14px;
+}
+
+.gap-card {
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid #f0c9a8;
+  border-radius: 10px;
+  background: #fff9f4;
+}
+
+.error-card-config {
+  border-color: #d9b8b8;
+  background: #fdf5f5;
+}
+
+.error-card-retry {
+  border-color: #f0c9a8;
+  background: #fff9f4;
+}
+
+.waiting-box {
+  padding: 16px;
+  border: 1px solid #cfe0ff;
+  border-radius: 12px;
+  background: #f5f9ff;
+}
+
+.preview-mode-group {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: #faf7ef;
+}
+
+.preview-mode-group select {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+
+@media (max-width: 400px) {
+  .topbar {
+    padding: 12px 14px;
+  }
+
+  .page {
+    padding: 14px 12px 32px;
+  }
+
+  .card {
+    padding: 16px 14px;
+  }
+}

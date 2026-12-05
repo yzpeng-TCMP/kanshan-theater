@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='generated/generated.css') }}">
+{% endblock %}
+
+{% block content %}
+{% include "generated/_preview_banner.html" %}
+
+<section class="card {% if view.error.is_config_error %}error-card-config{% else %}error-card-retry{% endif %}">
+  <p class="eyebrow">技术状态说明 · 未交付未校验剧本</p>
+  <span class="tag {% if view.error.is_config_error %}tag-pending{% else %}tag-ai{% endif %}">
+    错误码：{{ view.error.code }}
+  </span>
+  <h1>{{ view.error.headline }}</h1>
+  <p>{{ view.error.message }}</p>
+
+  {% if view.error.is_config_error %}
+    <div class="gap-card">
+      <p><strong>给维护者的提示：</strong>这属于服务端模型配置问题，并非你缺少材料。请检查服务端环境变量 <code>OPENAI_API_KEY</code>、<code>OPENAI_BASE_URL</code> 与 <code>MODEL_NAME</code> 是否已正确设置并拥有访问权限。</p>
+    </div>
+  {% elif view.error.is_invalid_input %}
+    <p class="hint">请返回带题页重新确认立场或材料快照后提交。</p>
+  {% else %}
+    <p class="hint">这是临时性的调用或结构校验故障，你的首票已保留，可以直接重新尝试生成。</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>已为你保留的首票信息</h2>
+  <p><strong>原问题：</strong>{{ view.question.title }}</p>
+  <div class="saved">
+    <p><strong>你的首票：</strong>{{ view.vote.stance_label }}</p>
+    {% if view.vote.has_reason %}
+      <p><strong>你的原话：</strong>{{ view.vote.reason }}</p>
+    {% else %}
+      <p class="hint">你投首票时未填写具体理由。</p>
+    {% endif %}
+  </div>
+
+  <div class="cta-stack">
+    {% if view.error.retryable and view.request_id %}
+      <form method="post" action="{{ url_for('generated.retry', req_id=view.request_id) }}">
+        <button type="submit" class="primary">重试本次生成</button>
+      </form>
+    {% endif %}
+    <a class="secondary btn-link" href="{{ url_for('generated.ballot') }}">
+      返回带题页重新开始
+    </a>
+  </div>
+</section>
+{% endblock %}

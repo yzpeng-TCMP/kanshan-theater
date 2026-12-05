@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='generated/generated.css') }}">
+{% endblock %}
+
+{% block content %}
+{% include "generated/_preview_banner.html" %}
+
+<section class="card">
+  <p class="eyebrow">材料核验结论 · 暂不开局</p>
+  <span class="tag tag-pending">insufficient_material</span>
+  <h1>现有材料还缺关键一环，暂不编造剧情</h1>
+  <p class="lede">
+    针对这道题，我们不替当事人补写未经材料支持的动机或因果。以下是目前已能确认的信息与缺少的部分。
+  </p>
+
+  <div class="saved">
+    <p><strong>你的首票：</strong>{{ view.vote.stance_label }}</p>
+    {% if view.vote.has_reason %}
+      <p><strong>你想理解的困惑：</strong>{{ view.vote.reason }}</p>
+    {% else %}
+      <p class="hint">你投首票时未填写具体理由。</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="card">
+  <h2>缺少的关键依据</h2>
+  {% for gap in view.gaps %}
+    <div class="gap-card">
+      <span class="tag tag-pending">{{ gap.type_label }}（{{ gap.type }}）</span>
+      <p><strong>缺口所在：</strong>{{ gap.detail }}</p>
+      <p class="hint"><strong>对两幕的影响：</strong>{{ gap.impact }}</p>
+    </div>
+  {% endfor %}
+
+  {% if view.supported %}
+    <div class="claims-block">
+      <p class="claims-title">当前材料已经能够确认的部分</p>
+      <ul class="claim-list">
+        {% for item in view.supported %}
+          <li class="claim-item">
+            <p>{{ item.text }}</p>
+            {% if item.sources %}
+              <p class="claim-sources-inline">
+                对应片段：
+                {% for src in item.sources %}
+                  {% if src.url %}
+                    <a href="{{ src.url }}" target="_blank" rel="noopener noreferrer">[{{ src.id }}] {{ src.attribution }}</a>{% if not loop.last %}；{% endif %}
+                  {% else %}
+                    <span>[{{ src.id }}] {{ src.attribution }}</span>{% if not loop.last %}；{% endif %}
+                  {% endif %}
+                {% endfor %}
+              </p>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>可回查的原问题与片段入口</h2>
+  <div class="question-link-box">
+    <span>原问题：</span>
+    <a href="{{ view.question.url }}" target="_blank" rel="noopener noreferrer">{{ view.question.title }}</a>
+  </div>
+
+  {% for src in view.recoverable_sources %}
+    <article class="source-item">
+      <div class="source-item-head">
+        <span class="person">[{{ src.id }}] {{ src.attribution }}</span>
+        <span class="tag">{{ src.kind_label }}</span>
+      </div>
+      <p>{{ src.text }}</p>
+      <p>
+        <a class="source-link" href="{{ src.url }}" target="_blank" rel="noopener noreferrer">
+          点击核对原出处链接
+        </a>
+      </p>
+    </article>
+  {% endfor %}
+
+  <div class="cta-stack">
+    <a class="primary btn-link" href="{{ url_for('generated.ballot') }}">
+      返回带题页，调整困惑或重选立场
+    </a>
+  </div>
+</section>
+{% endblock %}
