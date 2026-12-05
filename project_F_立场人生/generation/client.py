@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 from time import monotonic
-from typing import Any, Mapping, Optional, Protocol
+from typing import Any, Dict, Mapping, Optional, Protocol
 from urllib.parse import urlsplit
 
 import openai
@@ -24,7 +24,7 @@ from generation.contracts import (
 
 DEFAULT_TIMEOUT_SECONDS = 60.0
 DEFAULT_MAX_TOKENS = 16384
-THINKING_MODES = ("disabled", "enabled", "auto")
+THINKING_MODES = ("disabled", "low", "enabled", "auto")
 
 
 class ModelClient(Protocol):
@@ -123,13 +123,20 @@ def _is_deepseek_host(base_url: str) -> bool:
     return host == "deepseek.com" or host.endswith(".deepseek.com")
 
 
-def _resolve_extra_body(base_url: str, thinking: Optional[str]) -> Optional[Dict[str, Any]]:
+def _resolve_thinking_kwargs(base_url: str, thinking: Optional[str]) -> Dict[str, Any]:
     mode = _normalize_thinking_mode(thinking)
     if mode is None:
         mode = "disabled" if _is_deepseek_host(base_url) else "auto"
-    if mode in ("disabled", "enabled"):
-        return {"thinking": {"type": mode}}
-    return None
+    if mode == "disabled":
+        return {"extra_body": {"thinking": {"type": "disabled"}}}
+    if mode == "low":
+        return {
+            "extra_body": {"thinking": {"type": "enabled"}},
+            "reasoning_effort": "low",
+        }
+    if mode == "enabled":
+        return {"extra_body": {"thinking": {"type": "enabled"}}}
+    return {}
 
 
 def _is_valid_base_url(raw_url: str) -> bool:
@@ -284,7 +291,6 @@ class DeepSeekClient:
         max_tokens: Optional[int] = None,
     ) -> ModelResponse:
         effective_max_tokens = self.config.max_tokens if max_tokens is None else max_tokens
-        extra_body = _resolve_extra_body(self.config.base_url, self.config.thinking)
         request_kwargs: Dict[str, Any] = {
             "model": self.config.model,
             "messages": [
@@ -296,8 +302,9 @@ class DeepSeekClient:
             "temperature": temperature,
             "stream": False,
         }
-        if extra_body is not None:
-            request_kwargs["extra_body"] = extra_body
+        request_kwargs.update(
+            _resolve_thinking_kwargs(self.config.base_url, self.config.thinking)
+        )
 
         started = monotonic()
         try:

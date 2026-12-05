@@ -146,6 +146,7 @@ def test_deepseek_client_request_params_and_error_classification():
     assert stub_ok.completions.last_kwargs["max_tokens"] == 16384
     assert stub_ok.completions.last_kwargs["stream"] is False
     assert stub_ok.completions.last_kwargs["extra_body"] == {"thinking": {"type": "disabled"}}
+    assert "reasoning_effort" not in stub_ok.completions.last_kwargs
 
     stub_non_ds = _StubSDK(ok_resp)
     client_non_ds = DeepSeekClient(
@@ -158,6 +159,21 @@ def test_deepseek_client_request_params_and_error_classification():
     )
     client_non_ds.complete_json(system_prompt="输出 json", user_prompt="分析输入 json")
     assert "extra_body" not in stub_non_ds.completions.last_kwargs
+    assert "reasoning_effort" not in stub_non_ds.completions.last_kwargs
+
+    stub_ds_low = _StubSDK(ok_resp)
+    client_ds_low = DeepSeekClient(
+        OpenAIConfig(
+            api_key="sk-test-secret",
+            base_url="https://api.deepseek.com",
+            model="deepseek-flash",
+            thinking="low",
+        ),
+        sdk_client=stub_ds_low,
+    )
+    client_ds_low.complete_json(system_prompt="输出 json", user_prompt="分析输入 json")
+    assert stub_ds_low.completions.last_kwargs["extra_body"] == {"thinking": {"type": "enabled"}}
+    assert stub_ds_low.completions.last_kwargs["reasoning_effort"] == "low"
 
     stub_ds_enabled = _StubSDK(ok_resp)
     client_ds_enabled = DeepSeekClient(
@@ -171,6 +187,7 @@ def test_deepseek_client_request_params_and_error_classification():
     )
     client_ds_enabled.complete_json(system_prompt="输出 json", user_prompt="分析输入 json")
     assert stub_ds_enabled.completions.last_kwargs["extra_body"] == {"thinking": {"type": "enabled"}}
+    assert "reasoning_effort" not in stub_ds_enabled.completions.last_kwargs
 
     # 2. 截断或坏 JSON -> invalid_output
     truncated_resp = SimpleNamespace(
@@ -515,6 +532,11 @@ def test_cli_thinking_flag_parsing():
 
     default_args = build_parser().parse_args(["--preset", "high-bride-price-pay"])
     assert default_args.thinking is None
+
+    low_args = build_parser().parse_args(
+        ["--preset", "high-bride-price-pay", "--thinking", "low"]
+    )
+    assert low_args.thinking == "low"
 
     enabled_args = build_parser().parse_args(
         ["--preset", "high-bride-price-pay", "--thinking", "enabled"]
