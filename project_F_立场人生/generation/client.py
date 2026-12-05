@@ -23,7 +23,8 @@ from generation.contracts import (
 )
 
 DEFAULT_TIMEOUT_SECONDS = 60.0
-DEFAULT_MAX_TOKENS = 4096
+DEFAULT_MAX_TOKENS = 16384
+THINKING_MODES = ("disabled", "enabled", "auto")
 
 
 class ModelClient(Protocol):
@@ -53,6 +54,7 @@ class OpenAIConfig:
     model: str
     timeout: float = DEFAULT_TIMEOUT_SECONDS
     max_tokens: int = DEFAULT_MAX_TOKENS
+    thinking: Optional[str] = None
 
     @classmethod
     def from_env(
@@ -61,11 +63,14 @@ class OpenAIConfig:
         *,
         timeout: float = DEFAULT_TIMEOUT_SECONDS,
         max_tokens: int = DEFAULT_MAX_TOKENS,
+        thinking: Optional[str] = None,
     ) -> "OpenAIConfig":
         source = os.environ if env is None else env
         api_key = (source.get("OPENAI_API_KEY") or "").strip()
         base_url = (source.get("OPENAI_BASE_URL") or "").strip()
         model = (source.get("MODEL_NAME") or "").strip()
+        raw_thinking = thinking if thinking is not None else source.get("DEEPSEEK_THINKING")
+        normalized_thinking = _normalize_thinking_mode(raw_thinking)
 
         missing = []
         if not api_key:
@@ -94,7 +99,37 @@ class OpenAIConfig:
             model=model,
             timeout=timeout,
             max_tokens=max_tokens,
+            thinking=normalized_thinking,
         )
+
+
+def _normalize_thinking_mode(raw_mode: Optional[str]) -> Optional[str]:
+    if raw_mode is None:
+        return None
+    cleaned = raw_mode.strip().lower()
+    if not cleaned:
+        return None
+    if cleaned not in THINKING_MODES:
+        raise ProviderCallError(
+            code=ERROR_CONFIGURATION,
+            retryable=False,
+            message=f"DEEPSEEK_THINKING 配置无效（仅支持 {', '.join(THINKING_MODES)}）",
+        )
+    return cleaned
+
+
+def _is_deepseek_host(base_url: str) -> bool:
+    host = (urlsplit(base_url).hostname or "").lower()
+    return host == "deepseek.com" or host.endswith(".deepseek.com")
+
+
+def _resolve_extra_body(base_url: str, thinking: Optional[str]) -> Optional[Dict[str, Any]]:
+    mode = _normalize_thinking_mode(thinking)
+    if mode is None:
+        mode = "disabled" if _is_deepseek_host(base_url) else "auto"
+    if mode in ("disabled", "enabled"):
+        return {"thinking": {"type": mode}}
+    return None
 
 
 def _is_valid_base_url(raw_url: str) -> bool:
@@ -226,8 +261,14 @@ class DeepSeekClient:
         *,
         timeout: float = DEFAULT_TIMEOUT_SECONDS,
         max_tokens: int = DEFAULT_MAX_TOKENS,
+        thinking: Optional[str] = None,
     ) -> "DeepSeekClient":
-        config = OpenAIConfig.from_env(env, timeout=timeout, max_tokens=max_tokens)
+        config = OpenAIConfig.from_env(
+            env,
+            timeout=timeout,
+            max_tokens=max_tokens,
+            thinking=thinking,
+        )
         return cls(config)
 
     @property
@@ -243,19 +284,24 @@ class DeepSeekClient:
         max_tokens: Optional[int] = None,
     ) -> ModelResponse:
         effective_max_tokens = self.config.max_tokens if max_tokens is None else max_tokens
+        extra_body = _resolve_extra_body(self.config.base_url, self.config.thinking)
+        request_kwargs: Dict[str, Any] = {
+            "model": self.config.model,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            "response_format": {"type": "json_object"},
+            "max_tokens": effective_max_tokens,
+            "temperature": temperature,
+            "stream": False,
+        }
+        if extra_body is not None:
+            request_kwargs["extra_body"] = extra_body
+
         started = monotonic()
         try:
-            response = self._sdk.chat.completions.create(
-                model=self.config.model,
-                messages=[
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_prompt},
-                ],
-                response_format={"type": "json_object"},
-                max_tokens=effective_max_tokens,
-                temperature=temperature,
-                stream=False,
-            )
+            response = self._sdk.chat.completions.create(**request_kwargs)
         except Exception as exc:
             elapsed_ms = round((monotonic() - started) * 1000)
             raise _classify_openai_error(exc, elapsed_ms) from exc

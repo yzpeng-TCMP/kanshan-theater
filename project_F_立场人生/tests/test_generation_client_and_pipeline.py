@@ -83,6 +83,38 @@ def test_openai_config_validation_errors():
         )
     assert exc_bad_url.value.code == ERROR_CONFIGURATION
 
+    with pytest.raises(ProviderCallError) as exc_bad_thinking:
+        OpenAIConfig.from_env(
+            {
+                "OPENAI_API_KEY": "sk-test",
+                "OPENAI_BASE_URL": "https://api.deepseek.com",
+                "MODEL_NAME": "deepseek-flash",
+                "DEEPSEEK_THINKING": "invalid_mode",
+            }
+        )
+    assert exc_bad_thinking.value.code == ERROR_CONFIGURATION
+    assert exc_bad_thinking.value.retryable is False
+
+    cfg_enabled = OpenAIConfig.from_env(
+        {
+            "OPENAI_API_KEY": "sk-test",
+            "OPENAI_BASE_URL": "https://api.deepseek.com",
+            "MODEL_NAME": "deepseek-flash",
+            "DEEPSEEK_THINKING": "enabled",
+        }
+    )
+    assert cfg_enabled.thinking == "enabled"
+
+    cfg_auto = OpenAIConfig.from_env(
+        {
+            "OPENAI_API_KEY": "sk-test",
+            "OPENAI_BASE_URL": "https://api.deepseek.com",
+            "MODEL_NAME": "deepseek-flash",
+            "DEEPSEEK_THINKING": "auto",
+        }
+    )
+    assert cfg_auto.thinking == "auto"
+
 
 def test_deepseek_client_request_params_and_error_classification():
     cfg = OpenAIConfig(
@@ -111,8 +143,34 @@ def test_deepseek_client_request_params_and_error_classification():
     assert res.data == {"status": "ok"}
     assert res.usage.total_tokens == 33
     assert stub_ok.completions.last_kwargs["response_format"] == {"type": "json_object"}
-    assert stub_ok.completions.last_kwargs["max_tokens"] == 4096
+    assert stub_ok.completions.last_kwargs["max_tokens"] == 16384
     assert stub_ok.completions.last_kwargs["stream"] is False
+    assert stub_ok.completions.last_kwargs["extra_body"] == {"thinking": {"type": "disabled"}}
+
+    stub_non_ds = _StubSDK(ok_resp)
+    client_non_ds = DeepSeekClient(
+        OpenAIConfig(
+            api_key="sk-test-secret",
+            base_url="https://example.com/v1",
+            model="gpt-4o-mini",
+        ),
+        sdk_client=stub_non_ds,
+    )
+    client_non_ds.complete_json(system_prompt="输出 json", user_prompt="分析输入 json")
+    assert "extra_body" not in stub_non_ds.completions.last_kwargs
+
+    stub_ds_enabled = _StubSDK(ok_resp)
+    client_ds_enabled = DeepSeekClient(
+        OpenAIConfig(
+            api_key="sk-test-secret",
+            base_url="https://api.deepseek.com",
+            model="deepseek-flash",
+            thinking="enabled",
+        ),
+        sdk_client=stub_ds_enabled,
+    )
+    client_ds_enabled.complete_json(system_prompt="输出 json", user_prompt="分析输入 json")
+    assert stub_ds_enabled.completions.last_kwargs["extra_body"] == {"thinking": {"type": "enabled"}}
 
     # 2. 截断或坏 JSON -> invalid_output
     truncated_resp = SimpleNamespace(
@@ -441,7 +499,7 @@ def test_cli_offline_dump_and_validate_output(tmp_path):
 
 
 def test_cli_without_env_returns_configuration_error_json(monkeypatch):
-    for key in ("OPENAI_API_KEY", "OPENAI_BASE_URL", "MODEL_NAME"):
+    for key in ("OPENAI_API_KEY", "OPENAI_BASE_URL", "MODEL_NAME", "DEEPSEEK_THINKING"):
         monkeypatch.delenv(key, raising=False)
     out_buf = io.StringIO()
     with redirect_stdout(out_buf):
@@ -450,3 +508,20 @@ def test_cli_without_env_returns_configuration_error_json(monkeypatch):
     parsed = json.loads(out_buf.getvalue())
     assert parsed["status"] == "error"
     assert parsed["error"]["code"] == ERROR_CONFIGURATION
+
+
+def test_cli_thinking_flag_parsing():
+    from generation.cli import build_parser
+
+    default_args = build_parser().parse_args(["--preset", "high-bride-price-pay"])
+    assert default_args.thinking is None
+
+    enabled_args = build_parser().parse_args(
+        ["--preset", "high-bride-price-pay", "--thinking", "enabled"]
+    )
+    assert enabled_args.thinking == "enabled"
+
+    auto_args = build_parser().parse_args(
+        ["--preset", "high-bride-price-pay", "--thinking", "auto"]
+    )
+    assert auto_args.thinking == "auto"

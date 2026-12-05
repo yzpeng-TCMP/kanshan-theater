@@ -8,7 +8,12 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Optional, Sequence
 
-from generation.client import DEFAULT_MAX_TOKENS, DEFAULT_TIMEOUT_SECONDS, DeepSeekClient
+from generation.client import (
+    DEFAULT_MAX_TOKENS,
+    DEFAULT_TIMEOUT_SECONDS,
+    THINKING_MODES,
+    DeepSeekClient,
+)
 from generation.contracts import STATUS_ERROR, ProviderCallError
 from generation.pipeline import generate_with_report
 from generation.presets import PRESET_NAMES, get_preset_input
@@ -63,6 +68,12 @@ def build_parser() -> argparse.ArgumentParser:
         type=int,
         default=DEFAULT_MAX_TOKENS,
         help=f"单次生成/复核 max_tokens 上限（默认 {DEFAULT_MAX_TOKENS}）",
+    )
+    parser.add_argument(
+        "--thinking",
+        choices=THINKING_MODES,
+        default=None,
+        help="覆盖 DEEPSEEK_THINKING 模式（DeepSeek 端点默认 disabled 以降低耗时）",
     )
     parser.add_argument(
         "--retries",
@@ -127,6 +138,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         client = DeepSeekClient.from_env(
             timeout=args.timeout,
             max_tokens=args.max_tokens,
+            thinking=args.thinking,
         )
     except ProviderCallError:
         client = None
