@@ -440,6 +440,11 @@ body.theater-mode {
   gap: 10px;
 }
 
+.theater-transition-placeholder[hidden],
+.theater-transition-gif[hidden] {
+  display: none;
+}
+
 .spotlight-ring {
   width: 66px;
   height: 66px;

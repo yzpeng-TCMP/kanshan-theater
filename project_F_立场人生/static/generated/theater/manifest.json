@@ -56,21 +56,21 @@
       "file": "transitions/enter_act1.gif",
       "alt": "第一幕开演转场动画",
       "caption": "幕光亮起，正在走入第一幕……",
-      "duration_ms": 1350,
+      "duration_ms": 1400,
       "recommended_size": "480x360 px 或 480x480 px (GIF/WebP, 1.0-1.8s)"
     },
     "enter_act2": {
       "file": "transitions/enter_act2.gif",
       "alt": "第二幕换幕转场动画",
       "caption": "场景切换中，正在进入第二幕……",
-      "duration_ms": 1350,
+      "duration_ms": 1400,
       "recommended_size": "480x360 px 或 480x480 px (GIF/WebP, 1.0-1.8s)"
     },
     "enter_ending": {
       "file": "transitions/enter_ending.gif",
       "alt": "终幕谢幕与复盘转场动画",
       "caption": "灯光回亮，正在进入终幕复盘……",
-      "duration_ms": 1350,
+      "duration_ms": 1400,
       "recommended_size": "480x360 px 或 480x480 px (GIF/WebP, 1.0-1.8s)"
     }
   }

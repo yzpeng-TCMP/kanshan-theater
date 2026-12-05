@@ -1,6 +1,6 @@
 # 知乎黑客松 S3 交接
 
-更新于 2026 年 12 月 4 日。**已定题《立场人生》，赛道为 AI × 知识与探索。** 新方案首演议题为高额彩礼，目录已按生成版方案 A 瘦身就绪（旧案摘要见[旧版归档](project_F_立场人生/docs/old_version.md)）。
+更新于 2026 年 12 月 6 日。**已定题《立场人生》，赛道为 AI × 知识与探索。** 新方案首演议题为高额彩礼，已完成目录瘦身、`generation/` 两幕生成、`player_web/` 玩家界面与小剧场全套 11 项美术素材（旧案摘要见[旧版归档](project_F_立场人生/docs/old_version.md)）。
 
 ## 当前入口
 
@@ -9,6 +9,6 @@
 
 ## 验证与待办
 
-- **已验证**。已完成《立场人生》目录瘦身与旧案归档（[旧版归档摘要](project_F_立场人生/docs/old_version.md)），保留 Flask 底座、样式与冒烟测试（[project_F_立场人生/README.md](project_F_立场人生/README.md)），并已启用单文件 40 KB 提交前检查。
-- **当前任务**。AI 生成两幕的开发任务书与技术路线（**方案 A**：Flask + SQLite 持久盘 + Sealos 国内区 + DeepSeek ¥100 预算；香港轻量服务器兜底）已就绪。下一步按模块并行实现取材、生成、界面与 SQLite 状态层，用高额彩礼材料联调两侧首票并实测 Sealos 默认域名与 DeepSeek 耗时用量。[技术选型](project_F_立场人生/docs/decisions-tech.md) · [技术架构](project_F_立场人生/docs/技术架构与并行开发.md) · [开发任务书](project_F_立场人生/docs/开发任务书_AI生成两幕.md) · [首组材料](project_F_立场人生/docs/首演取材_高额彩礼.md)
+- **已验证**。已完成《立场人生》目录瘦身与旧案归档（[旧版归档摘要](project_F_立场人生/docs/old_version.md)）、`generation/` 与 `player_web/` 离线测试、小剧场 8 张静态图 + 3 个转场 GIF 实机浏览器验收（`pytest` 33 项通过），并已启用单文件 40 KB 提交前检查。
+- **当前任务**。推进 `sources/`（知乎取材）与 `app.py`（SQLite WAL 持久层 + 消费线程 + `Dockerfile`）集成，用高额彩礼材料联调 DeepSeek 两侧首票并实测 Sealos 国内区默认域名与耗时用量（**方案 A**：Flask + SQLite 持久盘 + Sealos 国内区 + DeepSeek ¥100 预算；香港轻量服务器兜底）。[技术选型](project_F_立场人生/docs/decisions-tech.md) · [技术架构](project_F_立场人生/docs/技术架构与并行开发.md) · [开发任务书](project_F_立场人生/docs/开发任务书_AI生成两幕.md) · [首组材料](project_F_立场人生/docs/首演取材_高额彩礼.md)
 - **交付窗口**。作品提报为 12 月 5 日 10:00 至 12 月 7 日 10:00（北京时间）。[S3 官方指南](https://hackathon-s3.event.zhihu.com/)
