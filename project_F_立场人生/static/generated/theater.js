@@ -215,6 +215,7 @@
     var stepDots = box.querySelectorAll('[data-waiting-step]');
 
     var isPreview = box.getAttribute('data-is-preview') === '1';
+    var initialStatus = box.getAttribute('data-initial-status') || '';
     var pollUrl = box.getAttribute('data-poll-url') || '';
     var fallbackResultUrl = box.getAttribute('data-result-url') || '';
     var readySlot = box.getAttribute('data-ready-transition-slot') || 'enter_act1';
@@ -358,7 +359,11 @@
       renderWaitingProgress();
       elapsedTimer = window.setInterval(renderWaitingProgress, 1000);
       if (!isPreview && pollUrl) {
-        scheduleNextPoll();
+        if (TERMINAL_STATUSES[initialStatus]) {
+          pollTimer = window.setTimeout(pollOnce, 120);
+        } else {
+          scheduleNextPoll();
+        }
       }
     }
 

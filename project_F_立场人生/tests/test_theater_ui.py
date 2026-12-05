@@ -23,7 +23,7 @@ def test_default_theater_assets_and_static_files():
     assert resolved["summary"]["stage_total"] == 8
     assert resolved["summary"]["transitions_total"] == 3
 
-    app = create_app({"TESTING": True})
+    app = create_app({"TESTING": True, "PREVIEW_MODE": True})
     client = app.test_client()
 
     css_resp = client.get("/static/generated/theater.css")
@@ -64,7 +64,7 @@ def test_default_theater_assets_and_static_files():
 
 
 def test_curtain_and_transition_hooks_across_acts():
-    app = create_app({"TESTING": True})
+    app = create_app({"TESTING": True, "PREVIEW_MODE": True})
     client = app.test_client()
 
     # 带题页：有舞台横幅与剧场样式，但无全屏开演幕布遮挡表单

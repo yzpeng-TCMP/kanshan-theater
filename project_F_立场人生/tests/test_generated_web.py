@@ -57,16 +57,16 @@ def test_preview_samples_strictly_pass_schema_v1_and_domain_validation():
 
 
 def test_static_css_and_ballot_page_render_cleanly():
-    app = create_app({"TESTING": True})
+    app = create_app({"TESTING": True, "PREVIEW_MODE": True})
     client = app.test_client()
 
     # 原有 /healthz 与 / 保持可用
     assert client.get("/healthz").get_json() == {
         "ok": True,
-        "mode": "generation-skeleton",
+        "mode": "preview",
     }
     home_html = client.get("/").get_data(as_text=True)
-    assert "进入高额彩礼玩家预览" in home_html
+    assert "进入小剧场开始体验" in home_html
 
     css_resp = client.get("/static/generated/generated.css")
     assert css_resp.status_code == 200
@@ -85,7 +85,7 @@ def test_static_css_and_ballot_page_render_cleanly():
 
 
 def test_blank_reason_submission_and_invalid_vote_handling():
-    app = create_app({"TESTING": True})
+    app = create_app({"TESTING": True, "PREVIEW_MODE": True})
     client = app.test_client()
 
     # 1. 未选立场被拒收
@@ -207,7 +207,7 @@ def test_waiting_page_real_mode_pending_and_terminal_transition():
 
 
 def test_act1_and_act2_branch_divergence_composite_role_and_no_spoilers():
-    app = create_app({"TESTING": True})
+    app = create_app({"TESTING": True, "PREVIEW_MODE": True})
     client = app.test_client()
     custom_reason = "我想看看对方到底担心婚后哪里没保障。"
 
@@ -310,7 +310,7 @@ def test_act1_and_act2_branch_divergence_composite_role_and_no_spoilers():
 
 
 def test_opposite_stance_renegotiate_and_empty_reason_ending_replay():
-    app = create_app({"TESTING": True})
+    app = create_app({"TESTING": True, "PREVIEW_MODE": True})
     client = app.test_client()
 
     vote_resp = client.post(
@@ -337,7 +337,7 @@ def test_gap_page_and_error_pages_without_api_key(monkeypatch):
     for key in ("OPENAI_API_KEY", "OPENAI_BASE_URL", "MODEL_NAME"):
         monkeypatch.delenv(key, raising=False)
 
-    app = create_app({"TESTING": True})
+    app = create_app({"TESTING": True, "PREVIEW_MODE": True})
     client = app.test_client()
 
     # 1. 材料缺口直接预览页 + 投票进缺口页

@@ -28,6 +28,7 @@
     aria-live="polite"
     data-waiting-monitor
     data-is-preview="{{ '1' if view.is_preview else '0' }}"
+    data-initial-status="{{ view.initial_status or 'queued' }}"
     data-poll-url="{{ url_for('generated.status_api', req_id=view.request_id) }}"
     data-result-url="{{ url_for('generated.result', req_id=view.request_id) }}"
     data-ready-transition-slot="enter_act1"

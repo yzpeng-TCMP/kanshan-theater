@@ -15,6 +15,13 @@
   {% if view.question.background %}
     <p class="lede">{{ view.question.background }}</p>
   {% endif %}
+  <p class="chips">
+    {% if view.source_mode == 'curated' %}
+      <span class="chip">首演已核材料 · {{ view.evidence_count }} 条出处</span>
+    {% else %}
+      <span class="chip">知乎在线取材 · {{ view.evidence_count }} 条片段{% if view.cache_hit %}（已缓存）{% endif %}</span>
+    {% endif %}
+  </p>
   <div class="question-link-box">
     <span>原问题入口：</span>
     <a href="{{ view.question.url }}" target="_blank" rel="noopener noreferrer">{{ view.question.url }}</a>
@@ -28,6 +35,8 @@
   {{ validation_message("ballot") }}
 
   <form method="post" action="{{ url_for('generated.submit_vote') }}" data-single-submit>
+    <input type="hidden" name="material_version" value="{{ view.material_version }}">
+    <input type="hidden" name="submission_token" value="{{ view.submission_token }}">
     {% for stance in view.question.stances %}
       <label class="option">
         <input
@@ -72,6 +81,52 @@
     </div>
   </form>
 </section>
+
+{% if view.can_import_url %}
+{{ render_stage_divider(theater) }}
+
+<section class="card">
+  <h2>带入其他知乎问题</h2>
+  <p class="hint">粘贴任意知乎问题链接，服务端将通过知乎开放平台取材并缓存同题快照。</p>
+  {% if view.source_error %}
+    <div class="flash" role="alert">
+      <p><strong>取材未完成（{{ view.source_error.code }}）：</strong>{{ view.source_error.message }}</p>
+      {% if view.source_error.retryable %}
+        <p class="hint">这属于知乎上游临时故障，并非该题材料不足，可直接重试。</p>
+      {% endif %}
+    </div>
+  {% endif %}
+  <form method="post" action="{{ url_for('generated.load_question') }}" class="url-import-form">
+    <label class="field">
+      <span>知乎问题链接</span>
+      <input
+        type="url"
+        name="question_url"
+        class="text-input"
+        placeholder="https://www.zhihu.com/question/..."
+        value="{{ view.import_url_value }}"
+        required
+      >
+    </label>
+    <label class="field">
+      <span>问题标题（选填，用于未返回标题时补全展示）</span>
+      <input
+        type="text"
+        name="custom_title"
+        class="text-input"
+        placeholder="例如：你如何看待某项争议？"
+        value="{{ view.import_title_value }}"
+      >
+    </label>
+    <div class="cta-stack">
+      <button type="submit" class="secondary">读取该知乎问题</button>
+      {% if view.source_mode != 'curated' %}
+        <a class="pill-link" href="{{ url_for('generated.ballot') }}">回到首演议题（高额彩礼）</a>
+      {% endif %}
+    </div>
+  </form>
+</section>
+{% endif %}
 
 <script>
   (function () {

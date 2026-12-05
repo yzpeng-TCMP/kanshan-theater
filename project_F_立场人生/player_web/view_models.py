@@ -127,6 +127,15 @@ def build_ballot_view(
     preview_mode: str = "ready",
     preview_modes: Sequence[Mapping[str, str]] = (),
     is_preview: bool = True,
+    material_version: str = "",
+    source_mode: str = "curated",
+    evidence_count: int = 0,
+    cache_hit: bool = False,
+    submission_token: str = "",
+    can_import_url: bool = False,
+    import_url_value: str = "",
+    import_title_value: str = "",
+    source_error: Optional[Mapping[str, Any]] = None,
 ) -> Dict[str, Any]:
     """构造带题与首票页面的展示视图。"""
     view = _base_view(
@@ -146,6 +155,15 @@ def build_ballot_view(
             "selected_stance_id": selected_stance_id,
             "reason_text": reason_text,
             "preview_modes": list(preview_modes),
+            "material_version": material_version,
+            "source_mode": source_mode,
+            "evidence_count": evidence_count,
+            "cache_hit": cache_hit,
+            "submission_token": submission_token,
+            "can_import_url": can_import_url,
+            "import_url_value": import_url_value,
+            "import_title_value": import_title_value,
+            "source_error": dict(source_error) if source_error else None,
         }
     )
     return view
@@ -158,6 +176,7 @@ def build_waiting_view(
     request_id: str,
     preview_mode: str = "ready",
     is_preview: bool = True,
+    initial_status: str = "queued",
 ) -> Dict[str, Any]:
     """构造提交首票后的等待态视图。"""
     view = _base_view(
@@ -173,6 +192,7 @@ def build_waiting_view(
                 "url": question["url"],
             },
             "vote": _build_vote_info(question, vote),
+            "initial_status": initial_status,
         }
     )
     return view
