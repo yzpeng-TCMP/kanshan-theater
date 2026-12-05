@@ -9,6 +9,7 @@
     <a class="pill-link {% if view.preview_mode == 'gap' %}active{% endif %}" href="{{ url_for('generated.preview_gap') }}">材料缺口样例</a>
     <a class="pill-link {% if view.preview_mode == 'configuration_error' %}active{% endif %}" href="{{ url_for('generated.preview_error', error_code='configuration_error') }}">配置错误示例</a>
     <a class="pill-link {% if view.preview_mode == 'timeout' %}active{% endif %}" href="{{ url_for('generated.preview_error', error_code='timeout') }}">超时重试示例</a>
+    <a class="pill-link {% if view.preview_mode == 'theater_slots' %}active{% endif %}" href="{{ url_for('generated.preview_theater_slots') }}">美工素材槽位</a>
   </div>
 </aside>
 {% endif %}

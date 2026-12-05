@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Dict, Mapping, Optional, Protocol, Tuple
 from uuid import uuid4
 
 from flask import (
     Blueprint,
+    current_app,
     flash,
     jsonify,
     redirect,
@@ -33,7 +35,9 @@ from player_web.preview_samples import (
     build_preview_gap_sources,
     build_preview_ready_payload,
 )
+from player_web.theater_assets import resolve_theater_assets
 from player_web.view_models import (
+    FICTIONAL_NOTE,
     build_act1_view,
     build_act2_view,
     build_ballot_view,
@@ -167,6 +171,20 @@ def create_generated_blueprint(
     """创建玩家网页蓝图；可通过 backend 参数接入 Session D 的真实存储实现。"""
     store: PlayerBackend = backend or StaticPreviewBackend()
     bp = Blueprint("generated", __name__, url_prefix=url_prefix)
+
+    def _theater_context() -> Dict[str, Any]:
+        static_folder = current_app.static_folder
+        static_dir = Path(static_folder) if static_folder else None
+        resolved = resolve_theater_assets(static_dir)
+        for group_name in ("stage", "transitions"):
+            for slot in resolved[group_name].values():
+                sf = slot["static_filename"]
+                slot["url"] = url_for("static", filename=sf) if sf else None
+        return resolved
+
+    @bp.context_processor
+    def inject_theater_assets() -> Dict[str, Any]:
+        return {"theater": _theater_context()}
 
     def _missing_submission_redirect():
         flash("未找到对应的演练记录，请先在带题页投出首票。")
@@ -484,5 +502,27 @@ def create_generated_blueprint(
             view=view,
             text_byte_limits={},
         )
+
+    @bp.get("/preview/theater-slots")
+    def preview_theater_slots():
+        view = {
+            "title": "小剧场美工素材接口预览",
+            "fictional_note": FICTIONAL_NOTE,
+            "is_preview": True,
+            "preview_mode": "theater_slots",
+            "request_id": None,
+            "curtain_open": False,
+            "curtain_label": "",
+            "stage_tag": "SLOTS",
+        }
+        return render_template(
+            "generated/theater_slots.html",
+            view=view,
+            text_byte_limits={},
+        )
+
+    @bp.get("/api/theater-manifest")
+    def theater_manifest_api():
+        return jsonify({"ok": True, **_theater_context()})
 
     return bp

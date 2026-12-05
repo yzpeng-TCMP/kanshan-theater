@@ -1,14 +1,18 @@
-{% extends "base.html" %}
-{% block head %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='generated/generated.css') }}">
-{% endblock %}
+{% extends "generated/_stage_base.html" %}
+{% from "generated/_theater_proscenium.html" import render_proscenium, render_ticket_emblem %}
 
 {% block content %}
 {% include "generated/_preview_banner.html" %}
+{{ render_proscenium(theater, stage_tag="剧场候场", label="正在对齐另一方剧本") }}
 
 <section class="card">
-  <p class="eyebrow">已保存首票 · 等待生成与校验</p>
-  <h1>{{ view.question.title }}</h1>
+  <div class="ticket-card-head">
+    <div>
+      <p class="eyebrow">已保存首票 · 等待生成与校验</p>
+      <h1>{{ view.question.title }}</h1>
+    </div>
+    {{ render_ticket_emblem(theater) }}
+  </div>
 
   <div class="saved">
     <p><strong>你的首票：</strong>{{ view.vote.stance_label }}</p>
@@ -32,11 +36,19 @@
 
   <div class="cta-stack">
     {% if view.is_preview %}
-      <a class="primary btn-link" href="{{ url_for('generated.result', req_id=view.request_id) }}">
+      <a
+        class="primary btn-link"
+        href="{{ url_for('generated.result', req_id=view.request_id) }}"
+        {% if view.preview_mode == 'ready' %}data-transition-slot="enter_act1"{% endif %}
+      >
         查看已准备好的演练结果
       </a>
     {% else %}
-      <a class="primary btn-link" href="{{ url_for('generated.result', req_id=view.request_id) }}">
+      <a
+        class="primary btn-link"
+        href="{{ url_for('generated.result', req_id=view.request_id) }}"
+        data-transition-slot="enter_act1"
+      >
         刷新查看生成进度
       </a>
     {% endif %}

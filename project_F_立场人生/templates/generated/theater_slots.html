@@ -1,0 +1,74 @@
+{% extends "generated/_stage_base.html" %}
+{% from "generated/_theater_proscenium.html" import render_proscenium, render_stage_divider %}
+
+{% block content %}
+{% include "generated/_preview_banner.html" %}
+{{ render_proscenium(theater, stage_tag="SLOTS", label="美工图片与 GIF 接口状态") }}
+
+<section class="card">
+  <p class="eyebrow">美工素材接口一览</p>
+  <h1>小剧场静态图与转场 GIF 槽位</h1>
+  <p class="lede">
+    美工交付素材后，按对应路径放入 <code>static/generated/theater/</code>（或在 <code>manifest.json</code> 声明路径），页面将自动加载真实图片与 GIF，无需改动 Python 或模板代码。
+  </p>
+  <p class="chips">
+    <span class="chip">静态舞台图：{{ theater.summary.stage_active }} / {{ theater.summary.stage_total }} 已就绪</span>
+    <span class="chip">切幕 GIF：{{ theater.summary.transitions_active }} / {{ theater.summary.transitions_total }} 已就绪</span>
+  </p>
+</section>
+
+{{ render_stage_divider(theater) }}
+
+<section class="card">
+  <h2>1. 幕间转场 GIF 槽位（transitions）</h2>
+  <div class="slot-table-list">
+    {% for slot in theater.transitions.values() %}
+      <article class="slot-card">
+        <div class="source-item-head">
+          <strong>{{ slot.id }}</strong>
+          {% if slot.exists %}
+            <span class="status status-confirmed">已接入真实 GIF</span>
+          {% else %}
+            <span class="status status-pending">内置动效占位中</span>
+          {% endif %}
+        </div>
+        <p class="hint"><strong>期望路径：</strong><code>{{ slot.expected_file }}</code></p>
+        <p class="hint"><strong>建议规格：</strong>{{ slot.recommended_size }}</p>
+        <p class="hint"><strong>默认时长：</strong>{{ slot.duration_ms }} ms · {{ slot.caption }}</p>
+        <div class="cta-stack">
+          <button type="button" class="secondary" data-preview-transition-slot="{{ slot.id }}">
+            试看 {{ slot.id }} 转场效果
+          </button>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+{{ render_stage_divider(theater) }}
+
+<section class="card">
+  <h2>2. 静态舞台装饰与幕布槽位（stage）</h2>
+  <div class="slot-table-list">
+    {% for slot in theater.stage.values() %}
+      <article class="slot-card">
+        <div class="source-item-head">
+          <strong>{{ slot.id }}</strong>
+          {% if slot.exists %}
+            <span class="status status-confirmed">已接入真实图片</span>
+          {% else %}
+            <span class="status status-pending">内置几何图形占位中</span>
+          {% endif %}
+        </div>
+        <p class="hint"><strong>用途：</strong>{{ slot.usage }}</p>
+        <p class="hint"><strong>期望路径：</strong><code>{{ slot.expected_file }}</code></p>
+        <p class="hint"><strong>建议规格：</strong>{{ slot.recommended_size }}</p>
+      </article>
+    {% endfor %}
+  </div>
+
+  <div class="cta-stack">
+    <a class="primary btn-link" href="{{ url_for('generated.ballot') }}">返回带题页预览舞台效果</a>
+  </div>
+</section>
+{% endblock %}

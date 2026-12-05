@@ -13,7 +13,8 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   {% block head %}{% endblock %}
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
+  {% block stage_backdrop %}{% endblock %}
   <header class="topbar">
     <a class="brand" href="{{ url_for('index') }}">立场人生</a>
     <span class="topbar-tag">知乎黑客松 S3 · 换位演练</span>
@@ -35,5 +36,6 @@
     <p>{{ view.fictional_note }}</p>
     <p class="footer-note">本页是换位练习，不构成对任何真实事件的判断。</p>
   </footer>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

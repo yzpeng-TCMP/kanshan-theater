@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block body_class %}theater-mode{% endblock %}
+
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='generated/generated.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='generated/theater.css') }}">
+  {% if theater and theater.stage.stage_bg.exists %}
+    <style>
+      :root { --stage-bg-image: url("{{ theater.stage.stage_bg.url }}"); }
+    </style>
+  {% endif %}
+{% endblock %}
+
+{% block stage_backdrop %}
+  {% if theater %}
+    <div class="theater-wings" aria-hidden="true">
+      <div class="theater-wing">
+        {% if theater.stage.wing_left.exists %}
+          <img src="{{ theater.stage.wing_left.url }}" alt="">
+        {% else %}
+          <div class="theater-wing-geo"></div>
+        {% endif %}
+      </div>
+      <div class="theater-wing">
+        {% if theater.stage.wing_right.exists %}
+          <img src="{{ theater.stage.wing_right.url }}" alt="">
+        {% else %}
+          <div class="theater-wing-geo"></div>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+
+  {% if view.curtain_open %}
+    <div class="theater-curtain-overlay" data-curtain-overlay aria-label="{{ view.curtain_label or '幕布拉开' }}">
+      <div class="curtain-panel curtain-panel-left">
+        {% if theater and theater.stage.curtain_left.exists %}
+          <img src="{{ theater.stage.curtain_left.url }}" alt="">
+        {% endif %}
+      </div>
+      <div class="curtain-panel curtain-panel-right">
+        {% if theater and theater.stage.curtain_right.exists %}
+          <img src="{{ theater.stage.curtain_right.url }}" alt="">
+        {% endif %}
+      </div>
+      <div class="curtain-placard">
+        <p class="curtain-placard-eyebrow">{{ view.stage_tag or 'STAGE' }}</p>
+        <p class="curtain-placard-title">{{ view.curtain_label or '正在开演' }}</p>
+      </div>
+      <button type="button" class="curtain-skip-btn" data-curtain-skip>跳过开演</button>
+    </div>
+  {% endif %}
+
+  <div
+    id="theater-transition-overlay"
+    class="theater-transition-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-label="幕间转场动画"
+    hidden
+  >
+    <div class="theater-transition-stage">
+      <div class="theater-transition-frame">
+        <img class="theater-transition-gif" data-transition-gif alt="" hidden>
+        <div class="theater-transition-placeholder" data-transition-placeholder>
+          <div class="spotlight-ring" aria-hidden="true">
+            <div class="spotlight-ring-inner"></div>
+          </div>
+          <span class="proscenium-caption">INTERLUDE</span>
+        </div>
+      </div>
+      <p class="theater-transition-caption" data-transition-caption>正在切换至下一幕……</p>
+      <p class="theater-transition-slot-note" data-transition-slot-note></p>
+      <button type="button" class="theater-transition-skip" data-transition-skip>跳过转场</button>
+    </div>
+  </div>
+{% endblock %}
+
+{% block scripts %}
+  {% if theater %}
+    <script type="application/json" id="theater-transitions-data">{{ theater.transitions | tojson }}</script>
+  {% else %}
+    <script type="application/json" id="theater-transitions-data">{}</script>
+  {% endif %}
+  <script src="{{ url_for('static', filename='generated/theater.js') }}"></script>
+{% endblock %}

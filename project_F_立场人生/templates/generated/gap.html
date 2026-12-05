@@ -1,10 +1,9 @@
-{% extends "base.html" %}
-{% block head %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='generated/generated.css') }}">
-{% endblock %}
+{% extends "generated/_stage_base.html" %}
+{% from "generated/_theater_proscenium.html" import render_proscenium, render_stage_divider %}
 
 {% block content %}
 {% include "generated/_preview_banner.html" %}
+{{ render_proscenium(theater, stage_tag="舞台核验", label="材料不足暂不开演") }}
 
 <section class="card">
   <p class="eyebrow">材料核验结论 · 暂不开局</p>
@@ -23,6 +22,8 @@
     {% endif %}
   </div>
 </section>
+
+{{ render_stage_divider(theater) }}
 
 <section class="card">
   <h2>缺少的关键依据</h2>
@@ -59,6 +60,8 @@
     </div>
   {% endif %}
 </section>
+
+{{ render_stage_divider(theater) }}
 
 <section class="card">
   <h2>可回查的原问题与片段入口</h2>

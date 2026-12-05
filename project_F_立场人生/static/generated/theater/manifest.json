@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "description": "《立场人生》模拟小剧场美工素材接口清单：将图片或 GIF 放入对应路径即可自动生效，未放入时自动启用内置几何与动效占位。",
+  "stage": {
+    "proscenium_top": {
+      "file": "stage/proscenium_top.png",
+      "alt": "小剧场顶部舞台拱顶与帷幔装饰",
+      "recommended_size": "760x120 px (透明底 PNG/SVG/WebP)",
+      "usage": "非对话框顶部舞台横幅"
+    },
+    "stage_bg": {
+      "file": "stage/stage_bg.png",
+      "alt": "小剧场外围背景纹理",
+      "recommended_size": "400x400 px 可平铺或 1080x1920 px 低对比度纹理",
+      "usage": "正文卡片之外的暗场舞台背景"
+    },
+    "wing_left": {
+      "file": "stage/wing_left.png",
+      "alt": "舞台左侧翼装饰",
+      "recommended_size": "160x720 px (透明底 PNG/SVG/WebP)",
+      "usage": "舞台左侧装饰边栏"
+    },
+    "wing_right": {
+      "file": "stage/wing_right.png",
+      "alt": "舞台右侧翼装饰",
+      "recommended_size": "160x720 px (透明底 PNG/SVG/WebP)",
+      "usage": "舞台右侧装饰边栏"
+    },
+    "curtain_left": {
+      "file": "stage/curtain_left.png",
+      "alt": "左侧开演幕布",
+      "recommended_size": "540x1200 px (PNG/WebP)",
+      "usage": "进入某一幕时向左拉开的左侧幕布"
+    },
+    "curtain_right": {
+      "file": "stage/curtain_right.png",
+      "alt": "右侧开演幕布",
+      "recommended_size": "540x1200 px (PNG/WebP)",
+      "usage": "进入某一幕时向右拉开的右侧幕布"
+    },
+    "ticket_emblem": {
+      "file": "stage/ticket_emblem.png",
+      "alt": "小剧场戏票徽记",
+      "recommended_size": "128x128 px (透明底 PNG/SVG/WebP)",
+      "usage": "带题投首票与等待页的戏票角标"
+    },
+    "stage_divider": {
+      "file": "stage/stage_divider.png",
+      "alt": "幕间几何分隔纹样",
+      "recommended_size": "640x40 px (透明底 PNG/SVG/WebP)",
+      "usage": "非对话框模块之间的剧场分隔饰条"
+    }
+  },
+  "transitions": {
+    "enter_act1": {
+      "file": "transitions/enter_act1.gif",
+      "alt": "第一幕开演转场动画",
+      "caption": "幕光亮起，正在走入第一幕……",
+      "duration_ms": 1350,
+      "recommended_size": "480x360 px 或 480x480 px (GIF/WebP, 1.0-1.8s)"
+    },
+    "enter_act2": {
+      "file": "transitions/enter_act2.gif",
+      "alt": "第二幕换幕转场动画",
+      "caption": "场景切换中，正在进入第二幕……",
+      "duration_ms": 1350,
+      "recommended_size": "480x360 px 或 480x480 px (GIF/WebP, 1.0-1.8s)"
+    },
+    "enter_ending": {
+      "file": "transitions/enter_ending.gif",
+      "alt": "终幕谢幕与复盘转场动画",
+      "caption": "灯光回亮，正在进入终幕复盘……",
+      "duration_ms": 1350,
+      "recommended_size": "480x360 px 或 480x480 px (GIF/WebP, 1.0-1.8s)"
+    }
+  }
+}

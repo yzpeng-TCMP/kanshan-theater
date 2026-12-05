@@ -1,14 +1,18 @@
-{% extends "base.html" %}
-{% block head %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='generated/generated.css') }}">
-{% endblock %}
+{% extends "generated/_stage_base.html" %}
+{% from "generated/_theater_proscenium.html" import render_proscenium, render_stage_divider, render_ticket_emblem %}
 
 {% block content %}
 {% include "generated/_preview_banner.html" %}
+{{ render_proscenium(theater, stage_tag="小剧场入场", label="先凭直觉取票选边") }}
 
 <section class="card">
-  <p class="eyebrow">带题并投首票</p>
-  <h1>{{ view.question.title }}</h1>
+  <div class="ticket-card-head">
+    <div>
+      <p class="eyebrow">带题并投首票</p>
+      <h1>{{ view.question.title }}</h1>
+    </div>
+    {{ render_ticket_emblem(theater) }}
+  </div>
   {% if view.question.background %}
     <p class="lede">{{ view.question.background }}</p>
   {% endif %}
@@ -17,6 +21,8 @@
     <a href="{{ view.question.url }}" target="_blank" rel="noopener noreferrer">{{ view.question.url }}</a>
   </div>
 </section>
+
+{{ render_stage_divider(theater) }}
 
 <section class="card">
   <h2>{{ view.question.ballot_prompt }}</h2>

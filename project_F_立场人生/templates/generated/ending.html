@@ -1,11 +1,10 @@
-{% extends "base.html" %}
+{% extends "generated/_stage_base.html" %}
 {% from "generated/_claims_list.html" import render_claims %}
-{% block head %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='generated/generated.css') }}">
-{% endblock %}
+{% from "generated/_theater_proscenium.html" import render_proscenium, render_stage_divider %}
 
 {% block content %}
 {% include "generated/_preview_banner.html" %}
+{{ render_proscenium(theater, stage_tag="CURTAIN CALL", label="终幕谢幕 · 对照原回答") }}
 
 <section class="card">
   <p class="eyebrow">两幕结局与复盘</p>
@@ -26,6 +25,8 @@
     {% endif %}
   </div>
 </section>
+
+{{ render_stage_divider(theater) }}
 
 <section class="card">
   <h2>回到你的首票与原问题</h2>
@@ -56,6 +57,8 @@
   {% endif %}
 </section>
 
+{{ render_stage_divider(theater) }}
+
 <section class="card">
   <h2>本路径两幕回放</h2>
   <ol class="replay-list">
@@ -82,6 +85,8 @@
 
   {{ render_claims(view.path_claims, title="本路径用到的关键顾虑、自述与推演", show_source_links=true) }}
 </section>
+
+{{ render_stage_divider(theater) }}
 
 <section class="card">
   <h2>知乎原文出处（本路径逐条回查）</h2>

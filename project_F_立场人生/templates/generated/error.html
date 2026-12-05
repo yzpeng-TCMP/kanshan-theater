@@ -1,10 +1,9 @@
-{% extends "base.html" %}
-{% block head %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='generated/generated.css') }}">
-{% endblock %}
+{% extends "generated/_stage_base.html" %}
+{% from "generated/_theater_proscenium.html" import render_proscenium, render_stage_divider %}
 
 {% block content %}
 {% include "generated/_preview_banner.html" %}
+{{ render_proscenium(theater, stage_tag="舞台故障", label="已保留首票，暂未交付剧本") }}
 
 <section class="card {% if view.error.is_config_error %}error-card-config{% else %}error-card-retry{% endif %}">
   <p class="eyebrow">技术状态说明 · 未交付未校验剧本</p>
@@ -24,6 +23,8 @@
     <p class="hint">这是临时性的调用或结构校验故障，你的首票已保留，可以直接重新尝试生成。</p>
   {% endif %}
 </section>
+
+{{ render_stage_divider(theater) }}
 
 <section class="card">
   <h2>已为你保留的首票信息</h2>

@@ -1,11 +1,10 @@
-{% extends "base.html" %}
+{% extends "generated/_stage_base.html" %}
 {% from "generated/_claims_list.html" import render_claims %}
-{% block head %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='generated/generated.css') }}">
-{% endblock %}
+{% from "generated/_theater_proscenium.html" import render_proscenium, render_stage_divider %}
 
 {% block content %}
 {% include "generated/_preview_banner.html" %}
+{{ render_proscenium(theater, stage_tag="ACT I", label="第一幕 · 幕启入戏") }}
 
 <section class="card">
   <p class="eyebrow">第一幕 · 走进另一方视角</p>
@@ -23,6 +22,8 @@
   {{ render_claims(view.role.claims, title="角色顾虑依据标注", show_source_links=false) }}
 </section>
 
+{{ render_stage_divider(theater) }}
+
 <section class="card">
   <h2>此刻面对的处境</h2>
   <p>{{ view.act1.situation }}</p>
@@ -32,7 +33,13 @@
   <form class="choice-form" method="post" action="{{ url_for('generated.act1_choose', req_id=view.request_id) }}">
     <p class="hint">请选择你在第一幕当下的行动（后续第二幕将承接这次选择带来的变化）：</p>
     {% for opt in view.act1.options %}
-      <button type="submit" class="choice-button" name="option_id" value="{{ opt.id }}">
+      <button
+        type="submit"
+        class="choice-button"
+        name="option_id"
+        value="{{ opt.id }}"
+        data-transition-slot="enter_act2"
+      >
         <span class="choice-step-label">第一幕行动 {{ loop.index }}</span>
         {{ opt.label }}
       </button>

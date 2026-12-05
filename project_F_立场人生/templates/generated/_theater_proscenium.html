@@ -1,0 +1,45 @@
+{% macro render_proscenium(theater, stage_tag="小剧场", label="场景展开中") -%}
+<div class="theater-proscenium" data-stage-slot="proscenium_top">
+  {% if theater and theater.stage.proscenium_top.exists %}
+    <img
+      class="theater-proscenium-img"
+      src="{{ theater.stage.proscenium_top.url }}"
+      alt="{{ theater.stage.proscenium_top.alt }}"
+    >
+  {% else %}
+    <div class="theater-proscenium-geo">
+      <div class="proscenium-scallops" aria-hidden="true"></div>
+      <div class="proscenium-caption">
+        <span class="proscenium-diamond" aria-hidden="true"></span>
+        <span>{{ stage_tag }} · {{ label }}</span>
+        <span class="proscenium-diamond" aria-hidden="true"></span>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{%- endmacro %}
+
+{% macro render_stage_divider(theater) -%}
+<div class="theater-divider" aria-hidden="true" data-stage-slot="stage_divider">
+  {% if theater and theater.stage.stage_divider.exists %}
+    <img src="{{ theater.stage.stage_divider.url }}" alt="">
+  {% else %}
+    <span class="theater-divider-line"></span>
+    <span class="theater-divider-mark">◆ ◇ ◆</span>
+    <span class="theater-divider-line"></span>
+  {% endif %}
+</div>
+{%- endmacro %}
+
+{% macro render_ticket_emblem(theater) -%}
+<span class="ticket-emblem-slot" data-stage-slot="ticket_emblem" aria-hidden="true">
+  {% if theater and theater.stage.ticket_emblem.exists %}
+    <img src="{{ theater.stage.ticket_emblem.url }}" alt="">
+  {% else %}
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <rect x="3" y="6" width="22" height="16" rx="3" stroke="#8a202d" stroke-width="1.8"/>
+      <path d="M14 9.5L15.4 12.6L18.8 13L16.3 15.2L17 18.5L14 16.8L11 18.5L11.7 15.2L9.2 13L12.6 12.6L14 9.5Z" fill="#c59b49"/>
+    </svg>
+  {% endif %}
+</span>
+{%- endmacro %}

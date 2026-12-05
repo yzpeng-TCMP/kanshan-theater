@@ -16,6 +16,7 @@ from player_web.preview_samples import (
     build_preview_ready_payload,
     get_preview_input_for_stance,
 )
+from player_web.theater_assets import DEFAULT_MANIFEST, resolve_theater_assets
 from player_web.view_models import (
     build_act1_view,
     build_act2_view,
@@ -27,6 +28,7 @@ from player_web.view_models import (
 )
 
 __all__ = [
+    "DEFAULT_MANIFEST",
     "ERROR_PREVIEW_CATALOG",
     "HIGH_BRIDE_PRICE_BALLOT_QUESTION",
     "PREVIEW_MODES",
@@ -46,4 +48,5 @@ __all__ = [
     "build_waiting_view",
     "create_generated_blueprint",
     "get_preview_input_for_stance",
+    "resolve_theater_assets",
 ]

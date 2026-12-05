@@ -103,6 +103,9 @@ def _base_view(
     is_preview: bool = True,
     preview_mode: str = "ready",
     request_id: Optional[str] = None,
+    curtain_open: bool = False,
+    curtain_label: str = "",
+    stage_tag: str = "STAGE",
 ) -> Dict[str, Any]:
     return {
         "title": title,
@@ -110,6 +113,9 @@ def _base_view(
         "is_preview": is_preview,
         "preview_mode": preview_mode,
         "request_id": request_id,
+        "curtain_open": curtain_open,
+        "curtain_label": curtain_label,
+        "stage_tag": stage_tag,
     }
 
 
@@ -194,6 +200,9 @@ def build_act1_view(
         is_preview=is_preview,
         preview_mode=preview_mode,
         request_id=request_id,
+        curtain_open=True,
+        curtain_label="第一幕 · 幕启",
+        stage_tag="ACT I",
     )
     view.update(
         {
@@ -273,6 +282,9 @@ def build_act2_view(
         is_preview=is_preview,
         preview_mode=preview_mode,
         request_id=request_id,
+        curtain_open=True,
+        curtain_label="第二幕 · 幕启",
+        stage_tag="ACT II",
     )
     view.update(
         {
@@ -431,6 +443,9 @@ def build_ending_view(
         is_preview=is_preview,
         preview_mode=preview_mode,
         request_id=request_id,
+        curtain_open=True,
+        curtain_label="终幕 · 谢幕复盘",
+        stage_tag="CURTAIN CALL",
     )
     view.update(
         {
