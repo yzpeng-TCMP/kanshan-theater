@@ -7,9 +7,8 @@
 {{ render_proscenium(theater, stage_tag="ACT II", label="第二幕 · 变化后的舞台") }}
 
 <section class="card change-card">
-  <p class="eyebrow">第一步行动留下的变化</p>
   <p class="hint">你刚才在第一幕选择了：<strong>{{ view.chosen_opt1.label }}</strong></p>
-  <h2>眼下被改变了的条件</h2>
+  <h2>第一步行动留下的变化</h2>
   <p>{{ view.change.description }}</p>
 
   {{ render_claims(view.change.claims, title="这一变化的依据标注", show_source_links=false) }}
@@ -18,7 +17,7 @@
 {{ render_stage_divider(theater) }}
 
 <section class="card">
-  <p class="eyebrow">第二幕 · 在新条件下再做决定（{{ view.role.label }}）</p>
+  <p class="eyebrow">{{ view.role.label }}</p>
   <h2>后来的处境</h2>
   <p>{{ view.act2.situation }}</p>
 

@@ -114,16 +114,16 @@ button,
 }
 
 .change-card {
-  border-left: 4px solid var(--accent);
-  background: #f7faff;
+  border-color: #cbdcf8;
+  background: #f5f8fe;
 }
 
 .constraint-box {
   margin: 12px 0;
   padding: 12px 14px;
-  border-left: 4px solid var(--pending);
+  border: 1px solid #efd5bc;
   border-radius: 10px;
-  background: #fff7f0;
+  background: #fcf6ef;
 }
 
 .constraint-box p {

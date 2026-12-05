@@ -2,7 +2,6 @@
 <aside class="preview-banner" aria-label="预览模式说明">
   <div class="preview-banner-head">
     <span class="preview-badge">测试样例预览（未实时调用模型）</span>
-    <span class="hint">数据符合 schema_v1 契约，不消耗接口额度</span>
   </div>
   <div class="preview-links">
     <a class="pill-link {% if view.preview_mode == 'ready' %}active{% endif %}" href="{{ url_for('generated.ballot') }}">带题重选</a>

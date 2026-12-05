@@ -1,6 +1,6 @@
 # 知乎黑客松 S3 交接
 
-更新于 2026 年 12 月 6 日。**已定题《立场人生》，赛道为 AI × 知识与探索。** 新方案首演议题为高额彩礼，已完成目录瘦身、`generation/` 两幕生成、`player_web/` 玩家界面与小剧场全套 11 项美术素材（旧案摘要见[旧版归档](project_F_立场人生/docs/old_version.md)）。
+更新于 2026 年 12 月 6 日。**已定题《立场人生》，赛道为 AI × 知识与探索。** 新方案首演议题为高额彩礼，第 1 轮 `generation/` 两幕生成模块（离线契约）与第 2 轮 `player_web/` 前端界面、小剧场 11/11 美术素材及本地 360px 样例预览已完成（旧案摘要见[旧版归档](project_F_立场人生/docs/old_version.md)）。
 
 ## 当前入口
 
@@ -9,6 +9,6 @@
 
 ## 验证与待办
 
-- **已验证**。已完成《立场人生》目录瘦身与旧案归档（[旧版归档摘要](project_F_立场人生/docs/old_version.md)）、`generation/` 与 `player_web/` 离线测试、小剧场 8 张静态图 + 3 个转场 GIF 实机浏览器验收（`pytest` 33 项通过），并已启用单文件 40 KB 提交前检查。
-- **当前任务**。推进 `sources/`（知乎取材）与 `app.py`（SQLite WAL 持久层 + 消费线程 + `Dockerfile`）集成，用高额彩礼材料联调 DeepSeek 两侧首票并实测 Sealos 国内区默认域名与耗时用量（**方案 A**：Flask + SQLite 持久盘 + Sealos 国内区 + DeepSeek ¥100 预算；香港轻量服务器兜底）。[技术选型](project_F_立场人生/docs/decisions-tech.md) · [技术架构](project_F_立场人生/docs/技术架构与并行开发.md) · [开发任务书](project_F_立场人生/docs/开发任务书_AI生成两幕.md) · [首组材料](project_F_立场人生/docs/首演取材_高额彩礼.md)
+- **已验证**。已完成《立场人生》目录瘦身与旧案归档（[旧版归档摘要](project_F_立场人生/docs/old_version.md)）、第 1 轮 `generation/` 离线契约测试、第 2 轮 `player_web/` 玩家网页与小剧场 11 项美术素材接入、360px 手机浏览器走查与 `de-slop` 精简（`pytest` 全套 33 项通过），并已启用单文件 40 KB 提交前检查。
+- **当前任务**。先补齐第 1 轮 DeepSeek 真模型实测（两侧首票、缺口与错归因用例及耗时用量记录），再进入第 3 轮集成：`sources/`（知乎取材）与 `app.py`（SQLite WAL 持久层 + 消费线程 + `Dockerfile`），并上线 **Sealos 国内区**实测默认域名与移动端/微信可达性（**方案 A**：Flask + SQLite 持久盘 + Sealos 国内区 + DeepSeek ¥100 预算；香港轻量服务器兜底）。[技术选型](project_F_立场人生/docs/decisions-tech.md) · [技术架构](project_F_立场人生/docs/技术架构与并行开发.md) · [开发任务书](project_F_立场人生/docs/开发任务书_AI生成两幕.md) · [首组材料](project_F_立场人生/docs/首演取材_高额彩礼.md)
 - **交付窗口**。作品提报为 12 月 5 日 10:00 至 12 月 7 日 10:00（北京时间）。[S3 官方指南](https://hackathon-s3.event.zhihu.com/)

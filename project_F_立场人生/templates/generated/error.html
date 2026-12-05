@@ -6,7 +6,6 @@
 {{ render_proscenium(theater, stage_tag="舞台故障", label="已保留首票，暂未交付剧本") }}
 
 <section class="card {% if view.error.is_config_error %}error-card-config{% else %}error-card-retry{% endif %}">
-  <p class="eyebrow">技术状态说明 · 未交付未校验剧本</p>
   <span class="tag {% if view.error.is_config_error %}tag-pending{% else %}tag-ai{% endif %}">
     错误码：{{ view.error.code }}
   </span>
