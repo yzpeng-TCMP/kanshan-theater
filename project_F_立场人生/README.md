@@ -24,13 +24,20 @@ python app.py
 
 浏览器打开 <http://127.0.0.1:8000>，健康检查地址为 <http://127.0.0.1:8000/healthz>。端口可用 `PORT=8080 python app.py` 调整。
 
-## 测试
+## 测试与本地联调
 
 ```bash
+# 全套离线单元测试（含 generation 契约、player_web 页面与小剧场素材）
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:capture -p no:cacheprovider
+
+# DeepSeek 真模型联调（需先在终端临时导出 OPENAI_API_KEY、OPENAI_BASE_URL=https://api.deepseek.com、MODEL_NAME=deepseek-flash）
+# DeepSeek 端点默认采用 DEEPSEEK_THINKING=low（轻思考）与 max_tokens=16384
+.venv/bin/python -m generation --preset high-bride-price-pay --output instance/low_pay.json
+.venv/bin/python -m generation --preset high-bride-price-talk --output instance/low_talk.json
+.venv/bin/python -m generation --preset gap-example-01 --output instance/low_gap.json
 ```
 
-当前包含冒烟测试 [tests/test_app.py](tests/test_app.py)，验证 `create_app()`、`/healthz`、首页及样式可正常加载。（注：本机默认 pytest 输出捕获在 `readline` 初始化阶段会崩溃，需加 `-p no:capture -p no:cacheprovider`）。
+注：本机默认 pytest 输出捕获在 `readline` 初始化阶段会崩溃，需加 `-p no:capture -p no:cacheprovider`。本地联调前端预览可直接访问 <http://127.0.0.1:8000/play> 与 <http://127.0.0.1:8000/play/preview/theater-slots>。
 
 ## 当前目录
 

@@ -126,7 +126,7 @@ def _is_deepseek_host(base_url: str) -> bool:
 def _resolve_thinking_kwargs(base_url: str, thinking: Optional[str]) -> Dict[str, Any]:
     mode = _normalize_thinking_mode(thinking)
     if mode is None:
-        mode = "disabled" if _is_deepseek_host(base_url) else "auto"
+        mode = "low" if _is_deepseek_host(base_url) else "auto"
     if mode == "disabled":
         return {"extra_body": {"thinking": {"type": "disabled"}}}
     if mode == "low":

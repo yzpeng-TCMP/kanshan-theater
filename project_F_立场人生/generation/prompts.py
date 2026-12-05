@@ -33,7 +33,7 @@ GENERATION_SYSTEM_PROMPT = """你是一个只输出严格 json 对象的《立�
    - 确属原则性严重缺失时，输出 insufficient_material，并保留可回查的 source_ids[]。
 
 输出必须是单个合法 json 对象（不要输出 Markdown 代码块或任何解释文字），且只能符合以下两种结构之一：
-结构校验提醒：结构 A 顶级键只能是 "status" 和 "game"，"act1" 必须嵌套在 "game" 内部；"claims" 数组每个元素只允许 "id"、"text"、"kind"、"evidence_ids"、"basis" 五个键，严禁在 claims 元素内出现 "claim_ids"。
+结构校验提醒：结构 A 顶级键只能是 "status" 和 "game"，"act1" 必须嵌套在 "game" 内部；"claims" 数组每个元素只允许 "id"、"text"、"kind"、"evidence_ids"、"basis" 五个键，严禁在 claims 元素内出现 "claim_ids"；role.label 面向玩家展示，只写自然中文称呼，严禁出现 account_id 内部编号。
 结构 A（材料充足，优先输出 ready；优先单叙述者 is_composite=false；若跨多个 account_id 则改为 true 并填非空 composite_note）：
 {
   "status": "ready",

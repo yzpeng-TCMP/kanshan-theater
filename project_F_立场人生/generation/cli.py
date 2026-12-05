@@ -73,7 +73,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--thinking",
         choices=THINKING_MODES,
         default=None,
-        help="覆盖 DEEPSEEK_THINKING 模式（DeepSeek 端点默认 disabled 以降低耗时）",
+        help="覆盖 DEEPSEEK_THINKING 模式（DeepSeek 端点默认 low 轻思考以兼顾速度与结构稳定）",
     )
     parser.add_argument(
         "--retries",

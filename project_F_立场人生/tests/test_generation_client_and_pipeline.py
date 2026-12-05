@@ -145,8 +145,8 @@ def test_deepseek_client_request_params_and_error_classification():
     assert stub_ok.completions.last_kwargs["response_format"] == {"type": "json_object"}
     assert stub_ok.completions.last_kwargs["max_tokens"] == 16384
     assert stub_ok.completions.last_kwargs["stream"] is False
-    assert stub_ok.completions.last_kwargs["extra_body"] == {"thinking": {"type": "disabled"}}
-    assert "reasoning_effort" not in stub_ok.completions.last_kwargs
+    assert stub_ok.completions.last_kwargs["extra_body"] == {"thinking": {"type": "enabled"}}
+    assert stub_ok.completions.last_kwargs["reasoning_effort"] == "low"
 
     stub_non_ds = _StubSDK(ok_resp)
     client_non_ds = DeepSeekClient(
@@ -160,6 +160,22 @@ def test_deepseek_client_request_params_and_error_classification():
     client_non_ds.complete_json(system_prompt="输出 json", user_prompt="分析输入 json")
     assert "extra_body" not in stub_non_ds.completions.last_kwargs
     assert "reasoning_effort" not in stub_non_ds.completions.last_kwargs
+
+    stub_ds_disabled = _StubSDK(ok_resp)
+    client_ds_disabled = DeepSeekClient(
+        OpenAIConfig(
+            api_key="sk-test-secret",
+            base_url="https://api.deepseek.com",
+            model="deepseek-flash",
+            thinking="disabled",
+        ),
+        sdk_client=stub_ds_disabled,
+    )
+    client_ds_disabled.complete_json(system_prompt="输出 json", user_prompt="分析输入 json")
+    assert stub_ds_disabled.completions.last_kwargs["extra_body"] == {
+        "thinking": {"type": "disabled"}
+    }
+    assert "reasoning_effort" not in stub_ds_disabled.completions.last_kwargs
 
     stub_ds_low = _StubSDK(ok_resp)
     client_ds_low = DeepSeekClient(
