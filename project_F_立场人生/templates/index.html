@@ -2,13 +2,13 @@
 {% from "generated/_theater_proscenium.html" import render_proscenium, render_ticket_emblem %}
 
 {% block content %}
-{{ render_proscenium(theater, stage_tag="立场人生", label="两幕换位小剧场") }}
+{{ render_proscenium(theater, stage_tag="逆转辩驳", label="看山小剧场") }}
 
 <section class="card landing-card">
   <figure class="landing-cover">
     <img
       src="{{ url_for('static', filename='generated/theater/cover_capsule.png') }}"
-      alt="《立场人生》两幕换位小剧场宣传主图"
+      alt="《逆转辩驳-看山小剧场》宣传主图"
       width="1376"
       height="768"
     >
@@ -17,7 +17,7 @@
   <div class="ticket-card-head landing-head">
     <div>
       <p class="eyebrow">知乎黑客松 S3 · 换位小剧场</p>
-      <h1 class="landing-title">《立场人生》两幕换位小剧场</h1>
+      <h1 class="landing-title">《逆转辩驳-看山小剧场》</h1>
     </div>
     {{ render_ticket_emblem(theater) }}
   </div>

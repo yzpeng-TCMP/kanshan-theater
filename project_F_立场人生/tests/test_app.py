@@ -21,7 +21,7 @@ def test_healthz_and_index_sqlite_default(tmp_path: Path):
     home = client.get("/")
     assert home.status_code == 200
     html = home.get_data(as_text=True)
-    assert "立场人生" in html
+    assert "逆转辩驳-看山小剧场" in html
     assert "高额彩礼" in html
     assert "/play" in html
     assert "theater-mode" in html

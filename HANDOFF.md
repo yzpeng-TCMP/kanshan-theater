@@ -1,11 +1,10 @@
 # 知乎黑客松 S3 交接
 
-更新于 2026 年 12 月 6 日。**已定题《立场人生》，赛道为 AI × 知识与探索。** 第 1–4 轮研发、全 6 页玩家视角 UI 精修与上线前 3 项收口均已完成（`generation/` DeepSeek 3/3 实测、`player_web/` 小剧场 11/11 美术素材、`sources/` 陌生知乎链接 `question answers` + `search zhihu` 补全文、`storage/` SQLite WAL 持久化与内置首演预热种子、`Dockerfile` + GitHub Actions 零本地 Docker 自动构建 GHCR 镜像），离线全套测试 **70/70 通过**（旧案摘要见[旧版归档](project_F_立场人生/docs/old_version.md)）。
+更新于 2026 年 12 月 7 日。**已定题并正式更名为《逆转辩驳-看山小剧场》（工程目录保留 `project_F_立场人生/`），赛道为 AI × 知识与探索。** 第 1–4 轮研发、全 6 页玩家视角 UI 精修、上线前 3 项收口及品牌统一更名均已完成（`generation/` DeepSeek 3/3 实测、`player_web/` 小剧场 11/11 美术素材、`sources/` 陌生知乎链接 `question answers` + `search zhihu` 补全文、`storage/` SQLite WAL 持久化与内置首演预热种子、`Dockerfile` + GitHub Actions 零本地 Docker 自动构建 GHCR 镜像），离线全套测试 **70/70 通过**（旧案摘要见[旧版归档](project_F_立场人生/docs/old_version.md)）。
 
 ## 当前入口
 
-- 接手开发时先读[《立场人生》项目交接](project_F_立场人生/handoff.md)，按[生成版开工判断](project_F_立场人生/开发流程.md#生成版-demo-的开工判断)确认本轮完成条件。[项目 README](project_F_立场人生/README.md)提供本地运行、GitHub Actions → GHCR 零本地 Docker 镜像构建与 Sealos 国内区部署清单。
-- 往届项目和上游设计依据见[换位圆桌复核](<Project planning/知乎黑客松S3_换位圆桌复核与方案.md>)及[参赛定题建议](<Project planning/立场人生_参赛定题建议.md>)。I、J 的早期 Demo 与验收留在各自目录，可按[I 的 README](project_I_这两个数能比吗/README.md)和[J 的 README](project_J_背对背讲图/demo/README.md)复跑。
+- 接手开发时先读[项目交接](project_F_立场人生/handoff.md)，按[生成版开工判断](project_F_立场人生/开发流程.md#生成版-demo-的开工判断)确认本轮完成条件。[项目 README](project_F_立场人生/README.md)提供本地运行、GitHub Actions → GHCR 零本地 Docker 镜像构建与 Sealos 国内区部署清单。
 
 ## 验证与待办
 
