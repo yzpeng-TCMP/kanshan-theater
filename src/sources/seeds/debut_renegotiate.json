@@ -3,12 +3,12 @@
   "request_id": "debut-bride-price-talk-v1",
   "material_version": "bride-price-checked-v1",
   "status": "ready",
-  "game_id": "game_debut_talk_e2_v4",
+  "game_id": "game_debut_talk_e2_v5",
   "game": {
     "role": {
       "label": "第二次与男方家沟通彩礼安排的女方",
       "target_stance_id": "pay_first",
-      "perspective": "她能说清彩礼以后怎么退，可父亲提的58.8万元，男方眼下还是得先凑齐。",
+      "perspective": "你怕婚事卡在筹钱这一步。你已经说清彩礼会退，可男方家眼下还得先凑齐父亲提出的58.8万元。",
       "is_composite": false,
       "composite_note": null,
       "claim_ids": [

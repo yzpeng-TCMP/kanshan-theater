@@ -19,56 +19,52 @@
 
 {% block content %}
 {% include "generated/_preview_banner.html" %}
-{{ render_proscenium(theater, stage_tag="CURTAIN CALL", label="终幕谢幕 · 对照原回答") }}
+{{ render_proscenium(theater, stage_tag="CURTAIN CALL", label="终幕 · 对照原文") }}
 
 <section class="card">
-  <h1 id="ending-result">这次决定引出的后续</h1>
+  <h1 id="ending-result">后续</h1>
   <p>{{ view.ending.result }}</p>
 
+  {% if view.ending.still_unknown %}
   <div class="unknown-box">
-    <strong>一些未交代的幕后情况</strong>
-    {% if view.ending.still_unknown %}
-      <ul>
-        {% for item in view.ending.still_unknown %}
-          <li>{{ item }}</li>
-        {% endfor %}
-      </ul>
-    {% else %}
-      <p class="hint">本场演出已交代主要经过，更多背景可对照下方原文。</p>
-    {% endif %}
+    <strong>未知的幕后情况</strong>
+    <ul>
+      {% for item in view.ending.still_unknown %}
+        <li>{{ item }}</li>
+      {% endfor %}
+    </ul>
   </div>
+  {% endif %}
 </section>
 
 {{ render_stage_divider(theater) }}
 
 <section class="card">
-  <h2>回到你的首票与原问题</h2>
+  <h2>首票与原问题</h2>
   <p><strong>原问题：</strong>{{ view.question.title }}</p>
   <div class="question-link-box">
-    <a href="{{ view.question.url }}" target="_blank" rel="noopener noreferrer">点击回看知乎原问题</a>
+    <a href="{{ view.question.url }}" target="_blank" rel="noopener noreferrer">回看知乎原问题</a>
   </div>
 
   <div class="saved">
-    <p><strong>你最初投给了：</strong>{{ view.vote.stance_label }}</p>
+    <p><strong>你的首票：</strong>{{ view.vote.stance_label }}</p>
     {% if view.vote.has_reason %}
       <blockquote class="quote original-words">
         <p><strong>你当时的原话：</strong>{{ view.vote.reason }}</p>
       </blockquote>
     {% else %}
-      <p class="hint">你投首票时未填写理由，直接进入了「{{ view.role.target_stance_label }}」一方的处境。</p>
+      <p class="hint">你投首票时未填写理由。</p>
     {% endif %}
   </div>
 
   <div class="perspective-takeaway">
-    <p class="perspective-takeaway-label">
-      本场演出中，你扮演了「{{ view.role.label }}」，看到了对方的顾虑
-    </p>
+    <p class="perspective-takeaway-label">你当时的顾虑</p>
     <p class="perspective-takeaway-body">{{ view.role.perspective }}</p>
   </div>
   {% if view.featured_source %}
     <div class="featured-source-card" data-featured-source>
       <div class="featured-source-head">
-        <span class="featured-source-kicker">支持这一顾虑的知乎原文</span>
+        <span class="featured-source-kicker">相关知乎原文</span>
         <span class="tag">{{ view.featured_source.kind_label }}</span>
       </div>
       <p class="featured-source-author">{{ view.featured_source.attribution }}</p>
@@ -105,7 +101,7 @@
   <ol class="replay-list replay-journey">
     <li class="replay-journey-item">
       <div class="replay-step">
-        <p class="replay-step-title">第一幕 · 当下的处境与你的选择</p>
+        <p class="replay-step-title">第一幕</p>
         <ul class="situation-points">
           {% for point in view.replay.act1_situation_points %}
             <li>{{ point }}</li>
@@ -117,14 +113,14 @@
     </li>
     <li class="replay-journey-item">
       <div class="replay-step">
-        <p class="replay-step-title">幕间转折 · 留下的具体变化</p>
+        <p class="replay-step-title">幕间变化</p>
         <p>{{ view.replay.change_description }}</p>
       </div>
       {{ render_replay_connector("带着变化 · 步入第二幕") }}
     </li>
     <li class="replay-journey-item">
       <div class="replay-step">
-        <p class="replay-step-title">第二幕 · 新处境、约束与你的决定</p>
+        <p class="replay-step-title">第二幕</p>
         <p>{{ view.replay.act2_situation }}</p>
         <p><strong>核心约束：</strong>{{ view.replay.act2_constraint }}</p>
         <p><strong>你的决定：</strong>{{ view.replay.opt2_label }}</p>
@@ -133,7 +129,7 @@
     </li>
     <li class="replay-journey-item">
       <div class="replay-step">
-        <p class="replay-step-title"><a href="#ending-result">终幕 · 回看后续结果</a></p>
+        <p class="replay-step-title"><a href="#ending-result">回看后续</a></p>
       </div>
     </li>
   </ol>
@@ -144,7 +140,7 @@
 {{ render_stage_divider(theater) }}
 
 <section class="card" id="path-sources">
-  <h2>知乎原文出处（本路径逐条回查）</h2>
+  <h2>知乎原文</h2>
   {% for src in view.path_sources %}
     <article class="source-item" id="source-{{ src.id }}">
       <div class="source-item-head">

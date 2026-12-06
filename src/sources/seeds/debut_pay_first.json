@@ -3,12 +3,12 @@
   "request_id": "debut-bride-price-pay-v1",
   "material_version": "bride-price-checked-v1",
   "status": "ready",
-  "game_id": "game_debut_pay_v4_9a33",
+  "game_id": "game_debut_pay_v5_9a33",
   "game": {
     "role": {
       "label": "筹办婚事的男方",
       "target_stance_id": "renegotiate",
-      "perspective": "回礼金额还不清楚，他担心先给足彩礼会让装修缺钱，也怕临时重谈耽误婚事。",
+      "perspective": "你还不知道女方家会回多少礼，担心先给足彩礼会让装修缺钱，也怕临时重谈耽误婚事。",
       "is_composite": false,
       "composite_note": null,
       "claim_ids": [

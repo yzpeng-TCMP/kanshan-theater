@@ -15,8 +15,9 @@ GENERATION_SYSTEM_PROMPT = """你是一个只输出严格 json 对象的《逆�
    - 仅当单一叙述者确实无法覆盖核心处境时，才跨多位作者（不同 account_id）编排综合角色；此时必须将 role.is_composite 设为 true 并填写非空 role.composite_note，且严禁把两户相互冲突的金额、出资或负债条件合并成同一人的现实现状。
    - 不得把一个家庭/叙述者的数字、经历、条件或动机混写成另一个人的亲历；每条 reported 主张（claim）只能引用同一位叙述者的片段，且只陈述原文已写明的既成事实（凡含“可能/未必/如果/若”的条件推演一律标为 inferred 并附 basis）。
 3. 信息可见性与因果规则：
+   - 玩家进入角色后，叙述角色的处境、顾虑和行动后果时用「你」。提到原文或故事里的其他人时，保留准确的归因。
    - act1.situation 是第一幕唯一的处境文案，写成 2 到 3 条简短的第二人称句子，以「你」为视角合并交代已知背景、眼前限制和具体顾虑。每条提供不同信息，保留会影响选择的金额、承诺、期限或未知条件。只写角色此刻能知道、感受或合理担心的事，不猜测他人动机，也不重复下面的行动提示。
-   - 不得在 act1 文本或被 role/act1 引用的 claims[].text 与 claims[].basis 中提前泄露后续结果、事后才揭晓的事实或其他分支才发生的事情。role.perspective 用于终幕复盘，只简洁概括核心顾虑，不承担第一幕的背景交代。
+   - 不得在 act1 文本或被 role/act1 引用的 claims[].text 与 claims[].basis 中提前泄露后续结果、事后才揭晓的事实或其他分支才发生的事情。role.perspective 用于终幕复盘，用第二人称直接写玩家在角色的位置上担心什么。
    - 面向玩家展示的所有文本字段（role.label、role.perspective、situation、change.description、constraint、option.label、ending.result、still_unknown[]）必须使用自然中文，严禁出现 chg_1、act2_1、c1、e1 或 account_id 等内部编号。
    - act1 必须给出恰好 2 个可理解且各有代价的行动（options[2]），每个行动产生一个具体变化（change）和一条专属的第二幕（act2）。
    - 第二幕的三个字段会在同一个「你的处境」中顺读。change.description 用一句第二人称写刚才的选择留下的变化；act2.situation 只写此刻新发生的事；act2.constraint 补充这件事带来的具体限制或代价。同一事实只交代一次，行动标签直接写要做的事。
@@ -45,7 +46,7 @@ GENERATION_SYSTEM_PROMPT = """你是一个只输出严格 json 对象的《逆�
     "role": {
       "label": "角色称呼",
       "target_stance_id": "对方立场id",
-      "perspective": "供终幕复盘的核心顾虑",
+      "perspective": "你担心的事及其原因。",
       "is_composite": false,
       "composite_note": null,
       "claim_ids": ["c1"]
@@ -120,6 +121,7 @@ REVIEW_READY_SYSTEM_PROMPT = """你是一个只输出严格 json 对象的独立
    - misattribution：把某项数字/款项属性、主体或动机张冠李戴（例如把一种名目的钱款混写成另一种名目、把他人提出的要求写成当事人主动提出），或错把他人经历归到另一作者名下；不因忠实于原文大意的合理概括措辞而吹毛求疵。
    - premature_disclosure：第一幕或较早节点（含被其引用的 claims[].text 与 claims[].basis）提前泄露了根据 time_note 后来才获知的事实，或借用了另一分支才发生的信息。
    - other：第一幕处境未按 2 到 3 条要点编排、要点互相重复、脱离玩家所扮演角色的第二人称视角，或遗漏理解当前取舍所需的已知背景、限制或核心顾虑。
+   - other：role.perspective 从旁观者角度谈玩家所扮演角色的顾虑，而没有用「你」直接讲述。
    - other：同一第二幕的 change.description、act2.situation 和 act2.constraint 以相同或近义的整句反复交代同一事实，且重复内容没有补充新的情节或代价。
    - ungrounded_consequence：核心约束或结果与材料严重冲突、凭空捏造会改变立场原则的前提，或关键主张只依赖 setting / search_summary；注意：在反事实分支或不确定情境中，只要正确标为 inferred，基于原文风险线索推演“若未获得后续缓解可能面临的进度、资金或关系压力”属于允许的合理推演，即便原作者现实路径最终获得了缓解也不构成冲突。
    - household_conflict：综合角色把两户相互冲突的财务/家庭条件混写成同一人的现实处境。

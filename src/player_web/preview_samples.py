@@ -37,7 +37,7 @@ def _build_pay_first_game() -> Dict[str, Any]:
         "role": {
             "label": "正在谈婚论嫁、同时盘算婚后保障的女方",
             "target_stance_id": "renegotiate",
-            "perspective": "担心婚前不把钱的去向与保管方式谈清楚，婚后一旦停工或需要应急时手头没有独立可用资金。",
+            "perspective": "你担心婚前没谈清钱的去向和保管方式，婚后一旦停工或急用钱，手头就没有自己能动用的钱。",
             "is_composite": True,
             "composite_note": (
                 "本角色综合三位女方当事人的公开自述编排：不同家庭的彩礼数额、"
@@ -119,7 +119,7 @@ def _build_pay_first_game() -> Dict[str, Any]:
                     "act2": {
                         "id": "act2_clarify",
                         "situation": (
-                            "第二次见面你再次说明彩礼会退还男方父母且女方家另给小家庭补贴，对方仍明确表示借不到这么多，"
+                            "第二次见面你再次说明彩礼会退还男方父母、你家还会另给小家庭补贴，对方仍明确表示借不到这么多，"
                             "男方长辈甚至觉得你「不够懂事」。原本计划在 28 岁按期结婚的想法已经动摇。"
                         ),
                         "claim_ids": ["c_f1", "c_f7", "c_f5"],
@@ -141,7 +141,7 @@ def _build_pay_first_game() -> Dict[str, Any]:
                                     "claim_ids": ["c_f1", "c_f2", "c_f7", "c_f5"],
                                     "still_unknown": [
                                         "男方最终能否凑足或愿意接受何种分期与保管方式",
-                                        "女方父母提出的数字是否愿意下调",
+                                        "你的父母愿不愿意调低原先提出的数字",
                                     ],
                                 },
                             },
@@ -200,7 +200,7 @@ def _build_pay_first_game() -> Dict[str, Any]:
                                     "claim_ids": ["c_f2", "c_f3", "c_f4"],
                                     "still_unknown": [
                                         "伴侣最终是否会交出资金支配权",
-                                        "生育后本人能否顺利重返职场恢复独立收入",
+                                        "你能否在生育后顺利重返职场、恢复独立收入",
                                     ],
                                 },
                             },
@@ -216,7 +216,7 @@ def _build_pay_first_game() -> Dict[str, Any]:
                                     "claim_ids": ["c_f3", "c_f4"],
                                     "still_unknown": [
                                         "产后现金耗尽时伴侣与双方家庭的实际分担比例",
-                                        "育儿期间个人职业恢复的具体时间成本",
+                                        "育儿期间你需要多久才能重返职场",
                                     ],
                                 },
                             },
@@ -234,7 +234,7 @@ def _build_renegotiate_game() -> Dict[str, Any]:
         "role": {
             "label": "婚前正凑钱应对彩礼与装修开支的男方",
             "target_stance_id": "pay_first",
-            "perspective": "担心婚前不先凑齐约定金额会让婚事卡壳，但父母出资有限，挪用装修款或借债都会直接挤压婚后能用的现钱。",
+            "perspective": "你怕婚前没凑齐说好的金额，婚事就会卡住。父母能出的有限，挪用装修款或借钱也会挤压你婚后能用的现钱。",
             "is_composite": True,
             "composite_note": (
                 "本角色综合两位男方当事人的公开自述编排：两家人各自的彩礼金额、"
@@ -302,14 +302,14 @@ def _build_renegotiate_game() -> Dict[str, Any]:
                         "id": "chg_divert",
                         "description": (
                             "婚前凑齐了约定数额让订婚顺利推进，但婚房装修预算立刻出现 8.8 万元缺口，能否按期开工"
-                            "完全取决于订婚回款能不能真正退到自己手里。"
+                            "完全取决于订婚回款能不能真正退到你手里。"
                         ),
                         "claim_ids": ["c_m1", "c_m3"],
                     },
                     "act2": {
                         "id": "act2_divert",
                         "situation": (
-                            "订婚当天，女方母亲决定留下 2.8 万元并将 16 万元退给男方父母；父母把这笔回款交还给你。"
+                            "订婚当天，女方母亲决定留下 2.8 万元，把 16 万元退给你的父母。父母把这笔回款交还给你。"
                             "另一边家里也在讨论婚后备着给孩子用的大额银行卡到底由谁随时支取。"
                         ),
                         "claim_ids": ["c_m1", "c_m6", "c_m2", "c_m3"],

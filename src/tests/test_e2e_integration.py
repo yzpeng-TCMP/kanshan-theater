@@ -598,6 +598,7 @@ def test_e2e_bundled_debut_seeds_zero_wait_both_sides(tmp_path: Path):
     ).get_data(as_text=True)
     assert "订婚准备" in pay_end_1
     assert "最后谈成的彩礼和回礼金额" in pay_end_1
+    assert '<p class="perspective-takeaway-body">你还不知道' in pay_end_1
     assert "https://www.zhihu.com/question/2018156788000798206/answer/2083212829167973263" in pay_end_1
 
     pay_end_2 = client_pay.get(
@@ -671,6 +672,7 @@ def test_e2e_bundled_debut_seeds_zero_wait_both_sides(tmp_path: Path):
         end_html = client_talk.get(
             f"/play/game/{talk_req}/ending?opt1={opt1_id}&opt2={opt2_id}"
         ).get_data(as_text=True)
+        assert '<p class="perspective-takeaway-body">你怕婚事卡在筹钱这一步。' in end_html
         assert "https://www.zhihu.com/question/452591842" in end_html
         assert "爸爸说要58.8w彩礼，要多了吗？" in end_html
 
@@ -695,6 +697,7 @@ def test_e2e_seed_upgrade_hits_new_version_while_preserving_old_games(tmp_path: 
     old_talk = build_preview_ready_payload(stance_id="renegotiate")
     old_talk["game_id"] = "game_debut_talk_e2_v2"
     old_talk["game"]["role"]["label"] = "旧版预热角色乙"
+    old_talk["game"]["role"]["perspective"] = "担心婚前不先凑齐约定金额会让婚事卡壳。"
     old_talk["game"]["act1"]["situation"] = "订婚临近，父母已经拿出了能出的 10 万元。"
     (old_seeds_dir / "debut_renegotiate.json").write_text(
         json.dumps(old_talk, ensure_ascii=False), encoding="utf-8"

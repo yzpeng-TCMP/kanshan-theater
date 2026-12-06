@@ -355,20 +355,22 @@ def test_act1_and_act2_branch_divergence_composite_role_and_no_spoilers():
         assert step2_resp.status_code == 303
         end_html = client.get(step2_resp.headers["Location"]).get_data(as_text=True)
         assert end_html.count(expected_phrase) == 1
-        assert 'id="ending-result"' in end_html
-        assert 'href="#ending-result"' in end_html
+        assert '<h1 id="ending-result">后续</h1>' in end_html
+        assert 'href="#ending-result">回看后续</a>' in end_html
         assert custom_reason in end_html
         assert "婚前先给足" in end_html
-        assert "一些未交代的幕后情况" in end_html
+        assert "<strong>未知的幕后情况</strong>" in end_html
+        assert "<h2>首票与原问题</h2>" in end_html
         assert "保留为未知" not in end_html
-        assert "perspective-takeaway" in end_html
+        assert '<p class="perspective-takeaway-label">你当时的顾虑</p>' in end_html
+        assert '<p class="perspective-takeaway-body">你担心' in end_html
         assert "data-featured-source" in end_html
-        assert "支持这一顾虑的知乎原文" in end_html
+        assert "相关知乎原文" in end_html
         assert end_html.index("data-featured-source") < end_html.index("演出回放")
         assert "演出回放" in end_html
         assert "replay-connector" in end_html
         assert "本路径用到的关键顾虑、自述与推演" in end_html
-        assert "知乎原文出处（本路径逐条回查）" in end_html
+        assert "<h2>知乎原文</h2>" in end_html
         assert expected_url in end_html
         assert "打开原回答 / 原文链接" in end_html
 
