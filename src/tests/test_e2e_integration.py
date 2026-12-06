@@ -537,7 +537,7 @@ def test_e2e_prewarm_seed_zero_wait_and_retry_error_recovery(tmp_path: Path):
 
 
 def test_e2e_bundled_debut_seeds_zero_wait_both_sides(tmp_path: Path):
-    """空 SQLite 库启动并加载内置 sources/seeds 后，首演两侧空理由首票均直接秒开 ready。"""
+    """空 SQLite 库启动并加载内置 sources/seeds 后，首演两侧空理由首票均直接秒开 ready 并通过 8 条路径核验。"""
     db_file = tmp_path / "bundled_seeds.db"
     unused_model = FakeModelClient([])
 
@@ -551,31 +551,202 @@ def test_e2e_bundled_debut_seeds_zero_wait_both_sides(tmp_path: Path):
         start_worker=False,
     )
 
-    for stance_id, expected_role_label in (
-        ("pay_first", "筹办婚事的男方"),
-        ("renegotiate", "婚前筹款男方"),
+    # 1. 婚前先给足 -> 男方筹款（e1）四条路径完整核验
+    client_pay = app.test_client()
+    vote_pay = client_pay.post(
+        "/play/vote", data={"stance_id": "pay_first", "reason": ""}
+    )
+    assert vote_pay.status_code == 303
+    pay_req = _extract_req_id(vote_pay.headers["Location"])
+    assert 'data-initial-status="ready"' in client_pay.get(f"/play/waiting/{pay_req}").get_data(as_text=True)
+    assert client_pay.get(f"/play/api/status/{pay_req}").get_json()["status"] == "ready"
+
+    pay_act1 = client_pay.get(f"/play/game/{pay_req}/act1").get_data(as_text=True)
+    assert "筹办婚事的男方" in pay_act1
+    for forbidden in ("household-male-1", "chg_1", "chg_2", "装修得以如期进行", "16万元"):
+        assert forbidden not in pay_act1
+
+    # 路径 1 & 2：先不动装修款 -> 装修款仍在，缺的是彩礼差额，绝不出现借钱补装修或既已借到又未知的冲突
+    pay_act2_1 = client_pay.get(
+        f"/play/game/{pay_req}/act2?opt1=a1_opt1"
+    ).get_data(as_text=True)
+    assert "8.8万元婚房装修款仍在" in pay_act2_1
+    assert "8.8万元彩礼差额" in pay_act2_1
+    assert "临时借款补装修" not in pay_act2_1
+    assert "补上装修款" not in pay_act2_1
+    assert "装修得以如期进行" not in pay_act2_1
+
+    pay_end_1 = client_pay.get(
+        f"/play/game/{pay_req}/ending?opt1=a1_opt1&opt2=a2_1_opt1"
+    ).get_data(as_text=True)
+    assert "保住了账上的8.8万元婚房装修款" in pay_end_1
+    assert "https://www.zhihu.com/question/2018156788000798206/answer/2083212829167973263" in pay_end_1
+
+    pay_end_2 = client_pay.get(
+        f"/play/game/{pay_req}/ending?opt1=a1_opt1&opt2=a2_1_opt2"
+    ).get_data(as_text=True)
+    assert "保留装修款，尝试另筹8.8万元彩礼差额" in pay_end_2
+    assert "能否借到、借款成本高低以及女方家最终回礼多少均尚未知" in pay_end_2
+    assert "装修款缺口由短期借款顶住" not in pay_end_2
+    assert "男方，酒心糖三角" in pay_end_2
+
+    # 路径 3 & 4：动用装修款 -> 彩礼备齐但装修款出现 8.8 万元缺口，终幕才揭晓 16 万回礼与装修如期
+    pay_act2_2 = client_pay.get(
+        f"/play/game/{pay_req}/act2?opt1=a1_opt2"
+    ).get_data(as_text=True)
+    assert "8.8万元装修缺口" in pay_act2_2
+    assert "装修得以如期进行" not in pay_act2_2
+
+    for opt2_id in ("a2_2_opt1", "a2_2_opt2"):
+        end_html = client_pay.get(
+            f"/play/game/{pay_req}/ending?opt1=a1_opt2&opt2={opt2_id}"
+        ).get_data(as_text=True)
+        assert "装修得以如期进行" in end_html
+        assert "16万元" in end_html
+        assert "https://www.zhihu.com/question/2018156788000798206/answer/2083212829167973263" in end_html
+
+    # 2. 先重新谈金额和安排 -> 同主题另一户家庭女方（e2）四条路径完整核验
+    client_talk = app.test_client()
+    vote_talk = client_talk.post(
+        "/play/vote", data={"stance_id": "renegotiate", "reason": ""}
+    )
+    assert vote_talk.status_code == 303
+    talk_req = _extract_req_id(vote_talk.headers["Location"])
+    assert 'data-initial-status="ready"' in client_talk.get(f"/play/waiting/{talk_req}").get_data(as_text=True)
+    assert client_talk.get(f"/play/api/status/{talk_req}").get_json()["status"] == "ready"
+
+    talk_act1 = client_talk.get(f"/play/game/{talk_req}/act1").get_data(as_text=True)
+    assert "第二次与男方家沟通彩礼安排的女方" in talk_act1
+    assert "另一户家庭" in talk_act1
+    assert "58.8万元" in talk_act1
+    assert "8.8万元" in talk_act1
+    assert "父亲提出" in talk_act1 or "父亲此前提出" in talk_act1
+    for forbidden in ("household-female-1", "chg_1", "chg_2", "装修得以如期进行", "懂事", "28岁"):
+        assert forbidden not in talk_act1
+
+    # 分支 1：继续在男方家追问筹款 -> 遭遇要求「懂事」与 28 岁结婚犹豫
+    talk_act2_1 = client_talk.get(
+        f"/play/game/{talk_req}/act2?opt1=a1_opt1"
+    ).get_data(as_text=True)
+    assert "懂事" in talk_act2_1
+    assert "28岁" in talk_act2_1
+
+    # 分支 2：暂停催款回娘家问父亲 -> 不串戏到「懂事」，转为父亲底线未明的新约束
+    talk_act2_2 = client_talk.get(
+        f"/play/game/{talk_req}/act2?opt1=a1_opt2"
+    ).get_data(as_text=True)
+    assert "父亲" in talk_act2_2
+    assert "懂事" not in talk_act2_2
+
+    for opt1_id, opt2_id in (
+        ("a1_opt1", "a2_1_opt1"),
+        ("a1_opt1", "a2_1_opt2"),
+        ("a1_opt2", "a2_2_opt1"),
+        ("a1_opt2", "a2_2_opt2"),
     ):
-        client = app.test_client()
-        vote_resp = client.post(
-            "/play/vote",
-            data={"stance_id": stance_id, "reason": ""},
-        )
-        assert vote_resp.status_code == 303
-        req_id = _extract_req_id(vote_resp.headers["Location"])
-
-        wait_resp = client.get(f"/play/waiting/{req_id}")
-        assert wait_resp.status_code == 200
-        assert 'data-initial-status="ready"' in wait_resp.get_data(as_text=True)
-
-        status_json = client.get(f"/play/api/status/{req_id}").get_json()
-        assert status_json["ok"] is True
-        assert status_json["status"] == "ready"
-
-        act1_resp = client.get(f"/play/game/{req_id}/act1")
-        assert act1_resp.status_code == 200
-        act1_html = act1_resp.get_data(as_text=True)
-        assert expected_role_label in act1_html
-        assert "household-male-1" not in act1_html
+        end_html = client_talk.get(
+            f"/play/game/{talk_req}/ending?opt1={opt1_id}&opt2={opt2_id}"
+        ).get_data(as_text=True)
+        assert "https://www.zhihu.com/question/452591842" in end_html
+        assert "爸爸说要58.8w彩礼，要多了吗？" in end_html
 
     assert unused_model.calls == []
+
+
+def test_e2e_seed_upgrade_hits_new_version_while_preserving_old_games(tmp_path: Path):
+    """含旧 game_id 种子的测试库升级加载新版 seeds 后：新会话命中新版，旧会话旧局仍可续玩。"""
+    db_file = tmp_path / "upgrade_test.db"
+    old_seeds_dir = tmp_path / "old_seeds"
+    old_seeds_dir.mkdir()
+
+    # 1. 构造含旧 game_id 的旧种子（模拟升级前生产库状态）
+    old_pay = build_preview_ready_payload(stance_id="pay_first")
+    old_pay["game_id"] = "game_9a339fde52c3"
+    old_pay["game"]["role"]["label"] = "旧版预热角色甲"
+    (old_seeds_dir / "debut_pay_first.json").write_text(
+        json.dumps(old_pay, ensure_ascii=False), encoding="utf-8"
+    )
+
+    old_talk = build_preview_ready_payload(stance_id="renegotiate")
+    old_talk["game_id"] = "game_068b4e75e2fa"
+    old_talk["game"]["role"]["label"] = "旧版预热角色乙"
+    (old_seeds_dir / "debut_renegotiate.json").write_text(
+        json.dumps(old_talk, ensure_ascii=False), encoding="utf-8"
+    )
+
+    old_app = create_app(
+        {
+            "TESTING": True,
+            "DB_PATH": str(db_file),
+            "SECRET_KEY": "upgrade-fixed-secret",
+            "PREWARM_SEEDS_DIR": str(old_seeds_dir),
+        },
+        model_client=FakeModelClient([]),
+        start_worker=False,
+    )
+    old_client = old_app.test_client()
+    old_vote = old_client.post("/play/vote", data={"stance_id": "renegotiate", "reason": ""})
+    old_req = _extract_req_id(old_vote.headers["Location"])
+    assert "旧版预热角色乙" in old_client.get(f"/play/game/{old_req}/act1").get_data(as_text=True)
+    assert old_client.post(
+        f"/play/game/{old_req}/act1", data={"option_id": "opt1_divert_decor"}
+    ).status_code == 303
+    old_cookie = old_client.get_cookie("session")
+    assert old_cookie is not None
+
+    # 2. 用同一 SQLite 库启动新版应用（加载仓库新版 sources/seeds，使用新 game_id）
+    new_app = create_app(
+        {
+            "TESTING": True,
+            "DB_PATH": str(db_file),
+            "SECRET_KEY": "upgrade-fixed-secret",
+            "PREWARM_SEEDS_DIR": "sources/seeds",
+        },
+        model_client=FakeModelClient([]),
+        start_worker=False,
+    )
+
+    # 新会话两侧均命中新版种子
+    new_client_pay = new_app.test_client()
+    v1 = new_client_pay.post("/play/vote", data={"stance_id": "pay_first", "reason": ""})
+    r1 = _extract_req_id(v1.headers["Location"])
+    assert "筹办婚事的男方" in new_client_pay.get(f"/play/game/{r1}/act1").get_data(as_text=True)
+
+    new_client_talk = new_app.test_client()
+    v2 = new_client_talk.post("/play/vote", data={"stance_id": "renegotiate", "reason": ""})
+    r2 = _extract_req_id(v2.headers["Location"])
+    assert "第二次与男方家沟通彩礼安排的女方" in new_client_talk.get(
+        f"/play/game/{r2}/act1"
+    ).get_data(as_text=True)
+
+    # 旧会话带上原 Cookie 仍可从 SQLite 续玩旧局第二幕与终幕
+    resumed_old = new_app.test_client()
+    resumed_old.set_cookie(old_cookie.key, old_cookie.value)
+    act2_old = resumed_old.get(f"/play/game/{old_req}/act2")
+    assert act2_old.status_code == 200
+    assert "旧版预热角色乙" in act2_old.get_data(as_text=True)
+    end_old = resumed_old.post(
+        f"/play/game/{old_req}/act2",
+        data={"opt1": "opt1_divert_decor", "option_id": "opt2_divert_resume"},
+    )
+    assert end_old.status_code == 303
+    assert resumed_old.get(end_old.headers["Location"]).status_code == 200
+
+    # 3. 再次重启（幂等重导），新会话依然命中新版
+    restarted_app = create_app(
+        {
+            "TESTING": True,
+            "DB_PATH": str(db_file),
+            "SECRET_KEY": "upgrade-fixed-secret",
+            "PREWARM_SEEDS_DIR": "sources/seeds",
+        },
+        model_client=FakeModelClient([]),
+        start_worker=False,
+    )
+    fresh_client = restarted_app.test_client()
+    v3 = fresh_client.post("/play/vote", data={"stance_id": "renegotiate", "reason": ""})
+    r3 = _extract_req_id(v3.headers["Location"])
+    assert "第二次与男方家沟通彩礼安排的女方" in fresh_client.get(
+        f"/play/game/{r3}/act1"
+    ).get_data(as_text=True)
 

@@ -268,7 +268,7 @@ class SQLiteRepository:
                     """
                     SELECT game_id FROM fixed_games
                     WHERE material_version = ? AND stance_id = ? AND reason_is_empty = 1
-                    ORDER BY created_at DESC
+                    ORDER BY is_seed DESC, created_at DESC, rowid DESC
                     LIMIT 1
                     """,
                     (snapshot.material_version, stance_id),

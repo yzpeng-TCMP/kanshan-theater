@@ -15,7 +15,8 @@ GENERATION_SYSTEM_PROMPT = """你是一个只输出严格 json 对象的《逆�
    - 仅当单一叙述者确实无法覆盖核心处境时，才跨多位作者（不同 account_id）编排综合角色；此时必须将 role.is_composite 设为 true 并填写非空 role.composite_note，且严禁把两户相互冲突的金额、出资或负债条件合并成同一人的现实现状。
    - 不得把一个家庭/叙述者的数字、经历、条件或动机混写成另一个人的亲历；每条 reported 主张（claim）只能引用同一位叙述者的片段，且只陈述原文已写明的既成事实（凡含“可能/未必/如果/若”的条件推演一律标为 inferred 并附 basis）。
 3. 信息可见性与因果规则：
-   - act1 只能包含角色在第一幕当下已经知道的信息，不得提前泄露后续结果、事后才揭晓的事实或其他分支才发生的事情。
+   - act1 只能包含角色在第一幕当下已经知道的信息，不得在 act1 文本或被 role/act1 引用的 claims[].text 与 claims[].basis 中提前泄露后续结果、事后才揭晓的事实或其他分支才发生的事情。
+   - 面向玩家展示的所有文本字段（role.label、role.perspective、situation、change.description、constraint、option.label、ending.result、still_unknown[]）必须使用自然中文，严禁出现 chg_1、act2_1、c1、e1 或 account_id 等内部编号。
    - act1 必须给出恰好 2 个可理解且各有代价的行动（options[2]），每个行动产生一个具体变化（change）和一条专属的第二幕（act2）。
    - 每个 act2 必须设置 uses_change_id 等于所属父行动的 change.id，并在 constraint 中说明该变化如何实质改变了第二幕可用的办法、成本、所需协助或等待时间（两条路径不能只改措辞而条件相同）。
    - 每个 act2 必须给出恰好 2 个行动（options[2]），每个行动对应一个 ending（共 4 个可达终点）。没有材料确认的反应或结局写入 ending.still_unknown[]，不得伪造事实。
@@ -114,7 +115,7 @@ REVIEW_READY_SYSTEM_PROMPT = """你是一个只输出严格 json 对象的独立
 2. 对第一幕两条路径（act1.options[0] 与 act1.options[1]），分别指出哪些 claim_ids、evidence_ids 说明第一步如何实质改变第二幕的可用办法、成本、所需协助或等待时间；若只是改写措辞而条件无实质差别，将 is_substantive 设为 false 并在 issues 中报告 non_divergent_branches。
 3. 逐条对照 evidence 的 text、attribution、account_id、time_note 与 limits，严查以下原则性错误并全部列入 issues[]：
    - misattribution：把某项数字/款项属性、主体或动机张冠李戴（例如把一种名目的钱款混写成另一种名目、把他人提出的要求写成当事人主动提出），或错把他人经历归到另一作者名下；不因忠实于原文大意的合理概括措辞而吹毛求疵。
-   - premature_disclosure：第一幕或较早节点提前泄露了根据 time_note 后来才获知的事实，或借用了另一分支才发生的信息。
+   - premature_disclosure：第一幕或较早节点（含被其引用的 claims[].text 与 claims[].basis）提前泄露了根据 time_note 后来才获知的事实，或借用了另一分支才发生的信息。
    - ungrounded_consequence：核心约束或结果与材料严重冲突、凭空捏造会改变立场原则的前提，或关键主张只依赖 setting / search_summary；注意：在反事实分支或不确定情境中，只要正确标为 inferred，基于原文风险线索推演“若未获得后续缓解可能面临的进度、资金或关系压力”属于允许的合理推演，即便原作者现实路径最终获得了缓解也不构成冲突。
    - household_conflict：综合角色把两户相互冲突的财务/家庭条件混写成同一人的现实处境。
    - reported_vs_inferred_confusion：把明显带推测/条件假设的推演错标为原作者亲历（reported），或反过来混淆。
