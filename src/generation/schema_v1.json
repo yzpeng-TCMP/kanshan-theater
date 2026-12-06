@@ -287,7 +287,20 @@
           "$ref": "#/$defs/non_empty_string"
         },
         "situation": {
-          "$ref": "#/$defs/non_empty_string"
+          "oneOf": [
+            {
+              "$ref": "#/$defs/non_empty_string"
+            },
+            {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 3,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "#/$defs/non_empty_string"
+              }
+            }
+          ]
         },
         "claim_ids": {
           "$ref": "#/$defs/non_empty_string_array"

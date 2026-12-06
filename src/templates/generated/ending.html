@@ -106,7 +106,11 @@
     <li class="replay-journey-item">
       <div class="replay-step">
         <p class="replay-step-title">第一幕 · 当下的处境与你的选择</p>
-        <p>{{ view.replay.act1_situation }}</p>
+        <ul class="situation-points">
+          {% for point in view.replay.act1_situation_points %}
+            <li>{{ point }}</li>
+          {% endfor %}
+        </ul>
         <p><strong>你的选择：</strong>{{ view.replay.opt1_label }}</p>
       </div>
       {{ render_replay_connector("选择落地 · 引发变化") }}

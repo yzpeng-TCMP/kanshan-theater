@@ -258,9 +258,11 @@ def test_act1_and_act2_branch_divergence_composite_role_and_no_spoilers():
     assert act1_html.count("女方家曾提出 58.8 万元彩礼") == 1
     assert "opt1_clarify" in act1_html
     assert "opt1_defer" in act1_html
-    # 顺序：我是谁 -> 眼下发生了什么 -> 我怎么选
-    assert act1_html.index("本场演出，你要扮演的是：") < act1_html.index("此刻面对的处境")
-    assert act1_html.index("此刻面对的处境") < act1_html.index("此刻由你来演，第一幕你会怎么选？")
+    # 顺序：我是谁 -> 你的处境 -> 我怎么选
+    assert act1_html.index("本场演出，你要扮演的是：") < act1_html.index("<h2>你的处境</h2>")
+    assert act1_html.index("<h2>你的处境</h2>") < act1_html.index("此刻由你来演，第一幕你会怎么选？")
+    assert "角色顾虑" not in act1_html
+    assert "此刻面对的处境" not in act1_html
     assert "你保住了不在模糊状态下仓促签约或借债成婚的底线" not in act1_html
     assert "婚期如期推进" not in act1_html
 

@@ -13,8 +13,6 @@
     <span class="tag tag-ai">体验立场：{{ view.role.target_stance_label }}</span>
   </div>
 
-  <p class="lede act-role-perspective"><strong>角色顾虑：</strong>{{ view.role.perspective }}</p>
-
   {% if view.role.is_composite %}
     <div class="composite-box" role="note" aria-label="综合角色提示">
       <span class="tag tag-ai">综合角色</span>
@@ -23,14 +21,18 @@
   {% endif %}
 
   <div class="act-scene-block">
-    <h2>此刻面对的处境</h2>
-    <p class="act-situation-text">{{ view.act1.situation }}</p>
+    <h2>你的处境</h2>
+    <ul class="situation-points">
+      {% for point in view.act1.situation_points %}
+        <li>{{ point }}</li>
+      {% endfor %}
+    </ul>
 
     {{ render_claims_disclosure(
       view.act1.merged_claims,
       view.act1.claim_kinds,
-      title="展开查看本幕依据",
-      show_source_links=false
+      title="展开查看当时的顾虑与依据" if view.act1.legacy_perspective else "展开查看本幕依据",
+      context=view.act1.legacy_perspective
     ) }}
   </div>
 

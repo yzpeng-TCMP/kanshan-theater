@@ -84,6 +84,13 @@ def test_schema_v1_rejects_structural_violations():
     assert validate_output_schema_v1(bad_err)
 
 
+@pytest.mark.parametrize("points", [[], ["一句"], [""] * 2, ["你正在筹款。"] * 2, ["一", "二", "三", "四"]])
+def test_schema_v1_rejects_invalid_act1_situation_points(points):
+    ready = make_assembled_ready_response()
+    ready["game"]["act1"]["situation"] = points
+    assert validate_output_schema_v1(ready)
+
+
 def test_parse_strict_json_rejects_bad_truncated_and_duplicate_keys():
     assert parse_strict_json('{"ok": 1, "nested": {"x": "y"}}') == {
         "ok": 1,

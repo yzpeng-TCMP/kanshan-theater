@@ -77,7 +77,10 @@ def _make_online_ready_candidate() -> Dict[str, Any]:
             ],
             "act1": {
                 "id": "act1_schedule",
-                "situation": "周五下午的工时确认会上，主管希望你把本月连续周末加班全部计为年底前调休。",
+                "situation": [
+                    "周五下午的工时确认会上，主管希望你把本月连续周末加班全部计为年底前调休。",
+                    "你知道旺季的调休经常批不下来，拖到年底还有作废的风险。",
+                ],
                 "claim_ids": ["c1", "c3"],
                 "options": [
                     {
@@ -570,6 +573,11 @@ def test_e2e_bundled_debut_seeds_zero_wait_both_sides(tmp_path: Path):
 
     pay_act1 = client_pay.get(f"/play/game/{pay_req}/act1").get_data(as_text=True)
     assert "筹办婚事的男方" in pay_act1
+    assert pay_act1.count("<h2>你的处境</h2>") == 1
+    pay_situation = pay_act1.split('<ul class="situation-points">', 1)[1].split("</ul>", 1)[0]
+    assert pay_situation.count("<li>") == 3
+    for detail in ("18.8万元", "10万元", "8.8万元", "和伴侣说过", "还不知道会回多少", "临时变卦"):
+        assert detail in pay_situation
     for forbidden in ("household-male-1", "chg_1", "chg_2", "装修得以如期进行", "16万元"):
         assert forbidden not in pay_act1
 
@@ -628,6 +636,11 @@ def test_e2e_bundled_debut_seeds_zero_wait_both_sides(tmp_path: Path):
     assert "58.8万元" in talk_act1
     assert "8.8万元" in talk_act1
     assert "父亲提出" in talk_act1 or "父亲此前提出" in talk_act1
+    assert talk_act1.count("<h2>你的处境</h2>") == 1
+    talk_situation = talk_act1.split('<ul class="situation-points">', 1)[1].split("</ul>", 1)[0]
+    assert talk_situation.count("<li>") == 3
+    for detail in ("58.8万元", "不清楚他为什么", "退还给男方父母", "8.8万元", "第二次见面", "借不到"):
+        assert detail in talk_situation
     for forbidden in ("household-female-1", "chg_1", "chg_2", "装修得以如期进行", "懂事", "28岁"):
         assert forbidden not in talk_act1
 
@@ -668,15 +681,17 @@ def test_e2e_seed_upgrade_hits_new_version_while_preserving_old_games(tmp_path: 
 
     # 1. 构造含旧 game_id 的旧种子（模拟升级前生产库状态）
     old_pay = build_preview_ready_payload(stance_id="pay_first")
-    old_pay["game_id"] = "game_9a339fde52c3"
+    old_pay["game_id"] = "game_debut_pay_v2_9a33"
     old_pay["game"]["role"]["label"] = "旧版预热角色甲"
+    old_pay["game"]["act1"]["situation"] = "双方家里准备敲定婚期。"
     (old_seeds_dir / "debut_pay_first.json").write_text(
         json.dumps(old_pay, ensure_ascii=False), encoding="utf-8"
     )
 
     old_talk = build_preview_ready_payload(stance_id="renegotiate")
-    old_talk["game_id"] = "game_068b4e75e2fa"
+    old_talk["game_id"] = "game_debut_talk_e2_v2"
     old_talk["game"]["role"]["label"] = "旧版预热角色乙"
+    old_talk["game"]["act1"]["situation"] = "订婚临近，父母已经拿出了能出的 10 万元。"
     (old_seeds_dir / "debut_renegotiate.json").write_text(
         json.dumps(old_talk, ensure_ascii=False), encoding="utf-8"
     )
@@ -729,6 +744,10 @@ def test_e2e_seed_upgrade_hits_new_version_while_preserving_old_games(tmp_path: 
     # 旧会话带上原 Cookie 仍可从 SQLite 续玩旧局第二幕与终幕
     resumed_old = new_app.test_client()
     resumed_old.set_cookie(old_cookie.key, old_cookie.value)
+    old_act1 = resumed_old.get(f"/play/game/{old_req}/act1").get_data(as_text=True)
+    assert "<li>订婚临近，父母已经拿出了能出的 10 万元。</li>" in old_act1
+    old_disclosure = old_act1.split("<details", 1)[1].split("</details>", 1)[0]
+    assert "担心婚前不先凑齐约定金额会让婚事卡壳" in old_disclosure
     act2_old = resumed_old.get(f"/play/game/{old_req}/act2")
     assert act2_old.status_code == 200
     assert "旧版预热角色乙" in act2_old.get_data(as_text=True)

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Mapping, Optional, Sequence
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Union
 
 from generation.contracts import normalize_reason
 
@@ -303,6 +303,10 @@ def build_waiting_view(
     return view
 
 
+def _act1_situation_points(situation: Union[str, List[str]]) -> List[str]:
+    return [situation] if isinstance(situation, str) else situation
+
+
 def build_act1_view(
     question: Mapping[str, Any],
     vote: Mapping[str, Any],
@@ -320,13 +324,18 @@ def build_act1_view(
     sources_by_id = {s["id"]: s for s in ready_payload["sources"]}
     stances = _stance_label_map(question)
 
-    merged_act1_claims = _merge_dedup_claims(
-        [("角色顾虑", role["claim_ids"]), ("当前处境", act1["claim_ids"])],
+    act1_claim_ids = list(dict.fromkeys(role["claim_ids"] + act1["claim_ids"]))
+    merged_act1_claims = _annotate_claims(
+        act1_claim_ids,
         claims_by_id,
         sources_by_id,
         include_source_links=False,
     )
     act1_claim_kinds = _summarize_claim_kinds(merged_act1_claims)
+    situation = act1["situation"]
+    legacy_perspective = None
+    if isinstance(situation, str) and role["perspective"].strip() not in situation:
+        legacy_perspective = role["perspective"]
 
     view = _base_view(
         title="第一幕 · 当下的抉择",
@@ -350,7 +359,6 @@ def build_act1_view(
                 "target_stance_label": stances.get(
                     role["target_stance_id"], role["target_stance_id"]
                 ),
-                "perspective": role["perspective"],
                 "is_composite": bool(role["is_composite"]),
                 "composite_note": role.get("composite_note")
                 or (
@@ -358,22 +366,11 @@ def build_act1_view(
                     if role["is_composite"]
                     else None
                 ),
-                "claims": _annotate_claims(
-                    role["claim_ids"],
-                    claims_by_id,
-                    sources_by_id,
-                    include_source_links=False,
-                ),
             },
             "act1": {
                 "id": act1["id"],
-                "situation": act1["situation"],
-                "claims": _annotate_claims(
-                    act1["claim_ids"],
-                    claims_by_id,
-                    sources_by_id,
-                    include_source_links=False,
-                ),
+                "situation_points": _act1_situation_points(situation),
+                "legacy_perspective": legacy_perspective,
                 "merged_claims": merged_act1_claims,
                 "claim_kinds": act1_claim_kinds,
                 "options": [
@@ -619,7 +616,7 @@ def build_ending_view(
             "chosen_opt1": {"id": chosen_opt1["id"], "label": chosen_opt1["label"]},
             "chosen_opt2": {"id": chosen_opt2["id"], "label": chosen_opt2["label"]},
             "replay": {
-                "act1_situation": act1["situation"],
+                "act1_situation_points": _act1_situation_points(act1["situation"]),
                 "opt1_label": chosen_opt1["label"],
                 "change_description": change["description"],
                 "act2_situation": act2["situation"],

@@ -34,7 +34,7 @@
 {% endif %}
 {%- endmacro %}
 
-{% macro render_claims_disclosure(claims, claim_kinds, title="展开查看本幕依据", show_source_links=false) -%}
+{% macro render_claims_disclosure(claims, claim_kinds, title="展开查看本幕依据", show_source_links=false, context=none) -%}
 {% if claims %}
 <details class="claims-disclosure" data-claims-disclosure>
   <summary class="claims-disclosure-summary">
@@ -46,6 +46,9 @@
     <span class="claims-disclosure-toggle">{{ title }}（{{ claims | length }} 条）</span>
   </summary>
   <div class="claims-disclosure-body">
+    {% if context %}
+      <p>{{ context }}</p>
+    {% endif %}
     <ul class="claim-list">
       {% for claim in claims %}
       <li class="claim-item">

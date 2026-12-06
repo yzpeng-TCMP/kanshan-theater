@@ -262,11 +262,15 @@ button,
   margin: 0 0 6px;
 }
 
-.act-role-perspective,
-.act-situation-text {
-  margin: 6px 0;
+.situation-points {
+  margin: 6px 0 10px;
+  padding-inline-start: 1.25em;
   font-size: 15px;
   line-height: 1.65;
+}
+
+.situation-points li + li {
+  margin-top: 4px;
 }
 
 .featured-source-card {
