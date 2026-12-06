@@ -631,8 +631,8 @@ def test_e2e_bundled_debut_seeds_zero_wait_both_sides(tmp_path: Path):
     assert client_talk.get(f"/play/api/status/{talk_req}").get_json()["status"] == "ready"
 
     talk_act1 = client_talk.get(f"/play/game/{talk_req}/act1").get_data(as_text=True)
-    assert "第二次与男方家沟通彩礼安排的女方" in talk_act1
-    assert "另一户家庭" in talk_act1
+    assert '<h1 class="role-cast-name">第二次与男方家沟通彩礼安排的女方</h1>' in talk_act1
+    assert "在同主题下另一户家庭中" in talk_act1
     assert "58.8万元" in talk_act1
     assert "8.8万元" in talk_act1
     assert "父亲提出" in talk_act1 or "父亲此前提出" in talk_act1

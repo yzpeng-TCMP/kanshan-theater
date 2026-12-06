@@ -354,7 +354,7 @@ def build_act1_view(
             },
             "vote": _build_vote_info(question, vote),
             "role": {
-                "label": role["label"],
+                "label": role["label"].removesuffix("（同一议题下的另一户家庭）"),
                 "target_stance_id": role["target_stance_id"],
                 "target_stance_label": stances.get(
                     role["target_stance_id"], role["target_stance_id"]
