@@ -8,6 +8,14 @@ from generation.contracts import normalize_reason
 
 FICTIONAL_NOTE = "当事人的原话出处、有依据推演与演练设定均按节点分别标明。"
 
+# 具体角色预告只用于对应的已核首演剧本。
+_DEBUT_CAST_HINTS: Mapping[str, str] = {
+    "game_debut_pay_v6_9a33": "换位演男方（理由留空即开）：你站先凑齐，开演后换你来当要挪8.8万装修款、还不知回礼多少的筹款男方。",
+    "game_debut_talk_e2_v6": "换位演女方（理由留空即开）：你站先重谈，开演后换你来当另一户家庭的女方——已讲清58.8万会退还，却夹在父亲提数与男方借不到钱之间。",
+    "game_debut_pay_v5_9a33": "换位演男方（理由留空即开）：你站先凑齐，开演后换你来当要挪8.8万装修款、还不知回礼多少的筹款男方。",
+    "game_debut_talk_e2_v5": "换位演女方（理由留空即开）：你站先重谈，开演后换你来当另一户家庭的女方——已讲清58.8万会退还，却夹在父亲提数与男方借不到钱之间。",
+}
+
 CLAIM_KIND_LABELS: Mapping[str, str] = {
     "reported": "当事人自述",
     "inferred": "有依据推演",
@@ -235,6 +243,7 @@ def build_ballot_view(
     evidence_count: int = 0,
     cache_hit: bool = False,
     has_prewarmed_debut: bool = False,
+    prewarmed_game_ids: Optional[Mapping[str, str]] = None,
     submission_token: str = "",
     can_import_url: bool = False,
     import_url_value: str = "",
@@ -247,6 +256,14 @@ def build_ballot_view(
         is_preview=is_preview,
         preview_mode=preview_mode,
     )
+    has_prewarmed_debut = has_prewarmed_debut and source_mode == "curated"
+    debut_cast_hints = {}
+    if has_prewarmed_debut:
+        debut_cast_hints = {
+            stance_id: _DEBUT_CAST_HINTS[game_id]
+            for stance_id, game_id in (prewarmed_game_ids or {}).items()
+            if game_id in _DEBUT_CAST_HINTS
+        }
     view.update(
         {
             "question": {
@@ -263,7 +280,8 @@ def build_ballot_view(
             "source_mode": source_mode,
             "evidence_count": evidence_count,
             "cache_hit": cache_hit,
-            "has_prewarmed_debut": bool(has_prewarmed_debut and source_mode == "curated"),
+            "has_prewarmed_debut": has_prewarmed_debut,
+            "debut_cast_hints": debut_cast_hints,
             "submission_token": submission_token,
             "can_import_url": can_import_url,
             "import_url_value": import_url_value,
@@ -285,7 +303,7 @@ def build_waiting_view(
 ) -> Dict[str, Any]:
     """构造提交首票后的等待态视图。"""
     view = _base_view(
-        title="正在准备另一方的两幕",
+        title="正在准备你的两幕剧本",
         is_preview=is_preview,
         preview_mode=preview_mode,
         request_id=request_id,

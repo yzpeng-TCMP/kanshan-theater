@@ -372,6 +372,24 @@ button,
   min-height: 44px;
 }
 
+.ballot-cast-hint {
+  display: block;
+  margin-top: 5px;
+  color: #6b4e24;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.role-cast-vote {
+  margin: 0 0 6px;
+}
+
+.role-cast-vote .tag {
+  margin-bottom: 0;
+  line-height: 1.45;
+  white-space: normal;
+}
+
 #ending-result {
   scroll-margin-top: 4.5rem;
 }

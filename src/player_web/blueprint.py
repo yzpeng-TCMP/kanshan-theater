@@ -214,8 +214,10 @@ def create_generated_blueprint(
         getter = getattr(store, "get_ballot_snapshot", None)
         if callable(getter):
             snap = getter(material_version)
-            prewarm_checker = getattr(store, "has_prewarmed_debut", None)
-            has_prewarmed = bool(prewarm_checker(snap)) if callable(prewarm_checker) else False
+            prewarm_getter = getattr(store, "get_prewarmed_debut_games", None)
+            prewarmed_game_ids = prewarm_getter(snap) if callable(prewarm_getter) else {}
+            stance_ids = {s["id"] for s in snap.question["stances"]}
+            has_prewarmed = bool(stance_ids and stance_ids <= prewarmed_game_ids.keys())
             return {
                 "question": snap.question,
                 "material_version": snap.material_version,
@@ -223,6 +225,7 @@ def create_generated_blueprint(
                 "evidence_count": len(snap.evidence),
                 "cache_hit": bool(snap.cache_hit),
                 "has_prewarmed_debut": has_prewarmed,
+                "prewarmed_game_ids": prewarmed_game_ids,
             }
         return {
             "question": store.get_ballot_question(),
@@ -231,6 +234,7 @@ def create_generated_blueprint(
             "evidence_count": 5,
             "cache_hit": True,
             "has_prewarmed_debut": bool(store.is_preview),
+            "prewarmed_game_ids": {},
         }
 
     def _call_register_vote(
@@ -272,6 +276,7 @@ def create_generated_blueprint(
             evidence_count=snap_info["evidence_count"],
             cache_hit=snap_info["cache_hit"],
             has_prewarmed_debut=snap_info["has_prewarmed_debut"],
+            prewarmed_game_ids=snap_info["prewarmed_game_ids"],
             submission_token=uuid4().hex,
             can_import_url=callable(getattr(store, "load_question_url", None)),
         )
@@ -303,6 +308,7 @@ def create_generated_blueprint(
                 evidence_count=snap_info["evidence_count"],
                 cache_hit=snap_info["cache_hit"],
                 has_prewarmed_debut=snap_info["has_prewarmed_debut"],
+                prewarmed_game_ids=snap_info["prewarmed_game_ids"],
                 submission_token=uuid4().hex,
                 can_import_url=True,
                 import_url_value=raw_url,
@@ -357,6 +363,7 @@ def create_generated_blueprint(
                 evidence_count=snap_info["evidence_count"],
                 cache_hit=snap_info["cache_hit"],
                 has_prewarmed_debut=snap_info["has_prewarmed_debut"],
+                prewarmed_game_ids=snap_info["prewarmed_game_ids"],
                 submission_token=submission_token or uuid4().hex,
                 can_import_url=callable(getattr(store, "load_question_url", None)),
             )
@@ -365,7 +372,7 @@ def create_generated_blueprint(
                     "generated/ballot.html",
                     view=view,
                     text_byte_limits={},
-                    form_error="请先选择一个立场选项，再进入对方视角。",
+                    form_error="请先选一项，再换位入戏。",
                     error_section="ballot",
                 ),
                 400,
@@ -393,6 +400,7 @@ def create_generated_blueprint(
                     evidence_count=snap_info["evidence_count"],
                     cache_hit=snap_info["cache_hit"],
                     has_prewarmed_debut=snap_info["has_prewarmed_debut"],
+                    prewarmed_game_ids=snap_info["prewarmed_game_ids"],
                     submission_token=uuid4().hex,
                     can_import_url=callable(getattr(store, "load_question_url", None)),
                 )

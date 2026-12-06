@@ -3,7 +3,7 @@
   "request_id": "debut-bride-price-pay-v1",
   "material_version": "bride-price-checked-v1",
   "status": "ready",
-  "game_id": "game_debut_pay_v5_9a33",
+  "game_id": "game_debut_pay_v6_9a33",
   "game": {
     "role": {
       "label": "筹办婚事的男方",
@@ -78,7 +78,7 @@
       "situation": [
         "订婚临近，你要凑齐18.8万元彩礼。父母能出10万元，你还差8.8万元，眼下能动用的是婚房装修款。",
         "你已和伴侣说过挪款的打算。女方家说会回礼，你还不知道会回多少。",
-        "你怕挪了钱付不起装修款，也怕这时候重谈会被对方当成临时变卦，耽误婚事。"
+        "你怕挪了钱付不起装修款，也怕这时候重谈会被女方家当成临时变卦，耽误婚事。"
       ],
       "claim_ids": [
         "c1",
@@ -106,7 +106,7 @@
               "c6"
             ],
             "uses_change_id": "chg_1",
-            "constraint": "订婚日越来越近，临时重谈已经让对方有些不满。就算借到了钱，你也暂时算不清之后该怎么还。",
+            "constraint": "订婚日越来越近，临时重谈已经让伴侣和女方家有些不满。就算借到了钱，你也暂时算不清之后该怎么还。",
             "options": [
               {
                 "id": "a2_1_opt1",

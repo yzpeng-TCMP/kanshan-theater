@@ -3,7 +3,7 @@
 
 {% block content %}
 {% include "generated/_preview_banner.html" %}
-{{ render_proscenium(theater, stage_tag="剧场候场", label="正在对齐另一方剧本") }}
+{{ render_proscenium(theater, stage_tag="剧场候场", label="正在准备你的角色") }}
 
 {% if not view.is_preview and view.initial_status == 'queued' %}
   {% set badge_text = "排队候场中" %}
@@ -32,7 +32,7 @@
     {% if view.vote.has_reason %}
       <p><strong>你的原话：</strong>{{ view.vote.reason }}</p>
     {% else %}
-      <p class="hint">你未填写具体理由，系统将直接为你匹配另一方的处境。</p>
+      <p class="hint">开演后，你会换到一位当事人的位置做决定。</p>
     {% endif %}
   </div>
 

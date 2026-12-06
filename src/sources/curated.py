@@ -13,8 +13,8 @@ CURATED_DEBUT_URL = f"https://www.zhihu.com/question/{CURATED_DEBUT_QUESTION_ID}
 CURATED_DEBUT_VERSION = "bride-price-checked-v1"
 
 CURATED_DEBUT_BACKGROUND = (
-    "这道知乎问题围绕婚前筹备彩礼展开：一方担心大额款项挤占原本另有用途的资金并带来婚前借款压力，"
-    "另一方担心婚后工作中断或资金保管权未落实时缺乏生活保障。首票只按你现在的直觉选择。"
+    "婚前谈彩礼，两边常卡在同一件事上：一边觉得“说好之后会回礼或退还，婚前就该按约定先凑齐”；"
+    "另一边觉得“眼下要挪装修款或四处借钱，凑不齐就该先重谈”。"
 )
 
 

@@ -8,10 +8,16 @@ from typing import Any, Dict, List
 HIGH_BRIDE_PRICE_QUESTION: Dict[str, Any] = {
     "url": "https://www.zhihu.com/question/1905619148186317842",
     "title": "18.8万的彩礼真的很过分吗？",
-    "ballot_prompt": "如果凑齐约定的彩礼要动用原本另有用途的钱，你倾向婚前先给足，还是先重新谈金额和安排？",
+    "ballot_prompt": "哪怕女方家说明之后会回礼或退还，但婚前凑齐彩礼要挪用装修款或四处借钱，你更站哪一边？",
     "stances": [
-        {"id": "pay_first", "label": "婚前先给足"},
-        {"id": "renegotiate", "label": "先重新谈金额和安排"},
+        {
+            "id": "pay_first",
+            "label": "既然说好会回礼退还，婚前就该按约定先凑齐",
+        },
+        {
+            "id": "renegotiate",
+            "label": "凑钱要挪装修款或借债，哪怕会退还也该先重谈",
+        },
     ],
 }
 

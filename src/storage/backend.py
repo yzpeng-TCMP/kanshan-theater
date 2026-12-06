@@ -55,11 +55,11 @@ class SQLitePlayerBackend:
                 return found
         return self.source_service.get_debut_snapshot()
 
-    def has_prewarmed_debut(self, snapshot: MaterialSnapshot) -> bool:
+    def get_prewarmed_debut_games(self, snapshot: MaterialSnapshot) -> Dict[str, str]:
         if snapshot.source_mode != SOURCE_MODE_CURATED:
-            return False
+            return {}
         stance_ids = [s["id"] for s in snapshot.question.get("stances", ())]
-        return self.repository.has_prewarmed_for_stances(
+        return self.repository.get_reusable_game_ids(
             snapshot.material_version, stance_ids
         )
 

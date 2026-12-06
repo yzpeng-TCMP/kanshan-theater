@@ -188,6 +188,7 @@ def test_e2e_vote_waiting_idempotency_isolation_and_process_restart(tmp_path: Pa
     ballot_html = ballot_resp.get_data(as_text=True)
     assert "测试样例预览（未实时调用模型）" not in ballot_html
     assert "首演已核材料 · 5 条出处" in ballot_html
+    assert "换个问题讨论" in ballot_html
     assert "带入一个有明确分歧的知乎问题" in ballot_html
     assert "粘贴任意知乎问题" not in ballot_html
     # 空库未导入预热种子时，不应承诺“首演理由留空即可开演”
@@ -419,6 +420,7 @@ def test_e2e_stranger_zhihu_url_upstream_error_empty_gap_and_cached_ready(
     assert empty_ballot.status_code == 200
     empty_html = empty_ballot.get_data(as_text=True)
     assert "无人作答的冷门问题404002" in empty_html
+    assert "ballot-cast-hint" not in empty_html
     empty_ver = _extract_hidden_input(empty_html, "material_version")
 
     vote_empty = client.post(
@@ -541,7 +543,7 @@ def test_e2e_prewarm_seed_zero_wait_and_retry_error_recovery(tmp_path: Path):
     assert client.get(f"/play/api/status/{slow_req}").get_json()["status"] == "ready"
     act1_after_retry = client.get(f"/play/game/{slow_req}/act1")
     assert act1_after_retry.status_code == 200
-    assert "体验立场：婚前先给足" in act1_after_retry.get_data(as_text=True)
+    assert "你的首票：凑钱要挪装修款或借债，哪怕会退还也该先重谈" in act1_after_retry.get_data(as_text=True)
 
 
 def test_e2e_bundled_debut_seeds_zero_wait_both_sides(tmp_path: Path):
@@ -563,6 +565,14 @@ def test_e2e_bundled_debut_seeds_zero_wait_both_sides(tmp_path: Path):
     client_pay = app.test_client()
     debut_ballot = client_pay.get("/play").get_data(as_text=True)
     assert "首演理由留空即可开演；填写后，AI 会按你的困惑重新编排" in debut_ballot
+    assert "哪怕女方家说明之后会回礼或退还，但婚前凑齐彩礼要挪用装修款或四处借钱，你更站哪一边？" in debut_ballot
+    assert "首演两条路线取材自不同家庭的知乎自述" in debut_ballot
+    pay_option = debut_ballot.split('value="pay_first"', 1)[1].split("</label>", 1)[0]
+    talk_option = debut_ballot.split('value="renegotiate"', 1)[1].split("</label>", 1)[0]
+    assert "既然说好会回礼退还，婚前就该按约定先凑齐" in pay_option
+    assert "换位演男方（理由留空即开）" in pay_option
+    assert "凑钱要挪装修款或借债，哪怕会退还也该先重谈" in talk_option
+    assert "换位演女方（理由留空即开）" in talk_option
     vote_pay = client_pay.post(
         "/play/vote", data={"stance_id": "pay_first", "reason": ""}
     )
@@ -573,12 +583,14 @@ def test_e2e_bundled_debut_seeds_zero_wait_both_sides(tmp_path: Path):
 
     pay_act1 = client_pay.get(f"/play/game/{pay_req}/act1").get_data(as_text=True)
     assert "筹办婚事的男方" in pay_act1
+    assert "你的首票：既然说好会回礼退还，婚前就该按约定先凑齐" in pay_act1
+    assert pay_act1.index("你的首票：") < pay_act1.index("筹办婚事的男方")
     assert pay_act1.count("<h2>你的处境</h2>") == 1
     pay_situation = pay_act1.split('<ul class="situation-points">', 1)[1].split("</ul>", 1)[0]
     assert pay_situation.count("<li>") == 3
-    for detail in ("18.8万元", "10万元", "8.8万元", "和伴侣说过", "还不知道会回多少", "临时变卦"):
+    for detail in ("18.8万元", "10万元", "8.8万元", "和伴侣说过", "还不知道会回多少", "女方家当成临时变卦"):
         assert detail in pay_situation
-    for forbidden in ("household-male-1", "chg_1", "chg_2", "装修得以如期进行", "16万元"):
+    for forbidden in ("household-male-1", "chg_1", "chg_2", "装修得以如期进行", "16万元", "会被对方当成"):
         assert forbidden not in pay_act1
 
     # 路径 1 & 2：先不动装修款 -> 装修款仍在，缺的是彩礼差额，绝不出现借钱补装修或既已借到又未知的冲突
@@ -599,6 +611,8 @@ def test_e2e_bundled_debut_seeds_zero_wait_both_sides(tmp_path: Path):
     assert "订婚准备" in pay_end_1
     assert "最后谈成的彩礼和回礼金额" in pay_end_1
     assert '<p class="perspective-takeaway-body">你还不知道' in pay_end_1
+    assert "看到了对方的顾虑" not in pay_end_1
+    assert "你扮演「筹办婚事的男方」时的顾虑" in pay_end_1
     assert "https://www.zhihu.com/question/2018156788000798206/answer/2083212829167973263" in pay_end_1
 
     pay_end_2 = client_pay.get(
@@ -637,6 +651,8 @@ def test_e2e_bundled_debut_seeds_zero_wait_both_sides(tmp_path: Path):
 
     talk_act1 = client_talk.get(f"/play/game/{talk_req}/act1").get_data(as_text=True)
     assert '<h1 class="role-cast-name">第二次与男方家沟通彩礼安排的女方</h1>' in talk_act1
+    assert "你的首票：凑钱要挪装修款或借债，哪怕会退还也该先重谈" in talk_act1
+    assert talk_act1.index("你的首票：") < talk_act1.index("第二次与男方家沟通彩礼安排的女方")
     assert "在同主题下另一户家庭中" in talk_act1
     assert "58.8万元" in talk_act1
     assert "8.8万元" in talk_act1
@@ -644,9 +660,9 @@ def test_e2e_bundled_debut_seeds_zero_wait_both_sides(tmp_path: Path):
     assert talk_act1.count("<h2>你的处境</h2>") == 1
     talk_situation = talk_act1.split('<ul class="situation-points">', 1)[1].split("</ul>", 1)[0]
     assert talk_situation.count("<li>") == 3
-    for detail in ("58.8万元", "不清楚他为什么", "退还给男方父母", "8.8万元", "第二次见面", "借不到"):
+    for detail in ("58.8万元", "不清楚他为什么", "退还给男方父母", "8.8万元", "第二次见面", "男方家还是说借不到"):
         assert detail in talk_situation
-    for forbidden in ("household-female-1", "chg_1", "chg_2", "装修得以如期进行", "懂事", "28岁"):
+    for forbidden in ("household-female-1", "chg_1", "chg_2", "装修得以如期进行", "懂事", "28岁", "对方还是说借不到"):
         assert forbidden not in talk_act1
 
     # 分支 1：继续在男方家追问筹款 -> 遭遇要求「懂事」与 28 岁结婚犹豫
@@ -673,10 +689,17 @@ def test_e2e_bundled_debut_seeds_zero_wait_both_sides(tmp_path: Path):
             f"/play/game/{talk_req}/ending?opt1={opt1_id}&opt2={opt2_id}"
         ).get_data(as_text=True)
         assert '<p class="perspective-takeaway-body">你怕婚事卡在筹钱这一步。' in end_html
+        assert "你扮演「第二次与男方家沟通彩礼安排的女方」时的顾虑" in end_html
         assert "https://www.zhihu.com/question/452591842" in end_html
         assert "爸爸说要58.8w彩礼，要多了吗？" in end_html
 
     assert unused_model.calls == []
+
+    custom = app.test_client()
+    custom_vote = custom.post("/play/vote", data={"stance_id": "pay_first", "reason": "想了解谁负责筹钱"})
+    assert custom_vote.status_code == 303
+    custom_req = _extract_req_id(custom_vote.headers["Location"])
+    assert custom.get(f"/play/api/status/{custom_req}").get_json()["status"] == "queued"
 
 
 def test_e2e_seed_upgrade_hits_new_version_while_preserving_old_games(tmp_path: Path):
@@ -714,6 +737,7 @@ def test_e2e_seed_upgrade_hits_new_version_while_preserving_old_games(tmp_path: 
         start_worker=False,
     )
     old_client = old_app.test_client()
+    assert "ballot-cast-hint" not in old_client.get("/play").get_data(as_text=True)
     old_vote = old_client.post("/play/vote", data={"stance_id": "renegotiate", "reason": ""})
     old_req = _extract_req_id(old_vote.headers["Location"])
     assert "旧版预热角色乙" in old_client.get(f"/play/game/{old_req}/act1").get_data(as_text=True)

@@ -32,6 +32,9 @@ def test_default_theater_assets_and_static_files():
     assert "theaterCurtainLeft" in css_text
     assert "theaterThinkingBreath" in css_text
     assert ".waiting-overtime[hidden]" in css_text
+    assert ".ballot-prompt" in css_text
+    assert "font-size: 25px" in css_text
+    assert ".import-card-title" in css_text
     assert "min-height: 44px" in css_text
 
     js_resp = client.get("/static/generated/theater.js")

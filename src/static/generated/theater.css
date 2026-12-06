@@ -575,6 +575,12 @@ body.theater-mode {
   line-height: 1.7;
 }
 
+.theater-mode .ballot-action-card {
+  padding: 24px 20px;
+  border: 1.5px solid #cfa962;
+  background: #fffdf8;
+}
+
 .ballot-act-kicker {
   display: inline-block;
   margin: 0 0 8px;
@@ -587,9 +593,11 @@ body.theater-mode {
 }
 
 .ballot-prompt {
-  margin: 0 0 6px;
-  font-size: 17px;
-  line-height: 1.5;
+  margin: 4px 0 10px;
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.4;
+  color: #1a1517;
 }
 
 .ballot-stakes-note {
@@ -597,6 +605,21 @@ body.theater-mode {
   color: #5b4d3c;
   font-size: 13.5px;
   line-height: 1.6;
+}
+
+.import-card-title {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #7b1824;
+}
+
+.import-card-subtitle {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1a1517;
 }
 
 /* 第一幕/第二幕：角色登场与玩家行动提示 */
@@ -789,6 +812,7 @@ body.theater-mode {
 @media (max-width: 400px) {
   .landing-title,
   .topic-title,
+  .ballot-prompt,
   .role-cast-name {
     font-size: 21px;
   }
@@ -797,7 +821,8 @@ body.theater-mode {
     font-size: 20px;
   }
 
-  .theater-mode .topic-spotlight-card {
+  .theater-mode .topic-spotlight-card,
+  .theater-mode .ballot-action-card {
     padding: 20px 16px;
   }
 

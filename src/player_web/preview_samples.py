@@ -21,8 +21,8 @@ from generation.presets import (
 HIGH_BRIDE_PRICE_BALLOT_QUESTION: Dict[str, Any] = {
     **deepcopy(HIGH_BRIDE_PRICE_QUESTION),
     "background": (
-        "这道知乎问题围绕婚前筹备彩礼展开：一方担心大额款项挤占原本另有用途的资金并带来婚前借款压力，"
-        "另一方担心婚后工作中断或资金保管权未落实时缺乏生活保障。首票只按你现在的直觉选择。"
+        "婚前谈彩礼，两边常卡在同一件事上：一边觉得“说好之后会回礼或退还，婚前就该按约定先凑齐”；"
+        "另一边觉得“眼下要挪装修款或四处借钱，凑不齐就该先重谈”。"
     ),
 }
 

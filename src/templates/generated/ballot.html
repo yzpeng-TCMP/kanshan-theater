@@ -34,7 +34,7 @@
 <section class="card ballot-action-card">
   <p class="ballot-act-kicker">你的选择是？</p>
   <h2 class="ballot-prompt">{{ view.question.ballot_prompt }}</h2>
-  <p class="ballot-stakes-note">由你亲手落下的第一票，将决定本场演出进入哪一方的人生，并开启接下来的两幕剧情。</p>
+  <p class="ballot-stakes-note">先站你更认同的一边；开演后小剧场会反转视角，换你去演另一侧当事人的两幕抉择。{% if view.debut_cast_hints | length == 2 %}首演两条路线取材自不同家庭的知乎自述。{% endif %}</p>
   {{ validation_message("ballot") }}
 
   <form method="post" action="{{ url_for('generated.submit_vote') }}" data-single-submit>
@@ -51,6 +51,9 @@
         >
         <span class="option-body">
           <span class="option-title">{{ stance.label }}</span>
+          {% if stance.id in view.debut_cast_hints %}
+            <small class="hint ballot-cast-hint">{{ view.debut_cast_hints[stance.id] }}</small>
+          {% endif %}
         </span>
       </label>
     {% endfor %}
@@ -87,7 +90,7 @@
     {% endif %}
 
     <div class="cta-stack">
-      <button type="submit" class="primary theater-cta-btn" data-submit-button>投出首票，走进另一方视角</button>
+      <button type="submit" class="primary theater-cta-btn" data-submit-button>投出首票，换位入戏</button>
     </div>
   </form>
 </section>
@@ -95,8 +98,9 @@
 {% if view.can_import_url %}
 {{ render_stage_divider(theater) }}
 
-<section class="card">
-  <h2>带入一个有明确分歧的知乎问题</h2>
+<section class="card import-question-card">
+  <h2 class="import-card-title">换个问题讨论</h2>
+  <p class="import-card-subtitle">带入一个有明确分歧的知乎问题</p>
   <p class="hint">粘贴一个有明确正反分歧的知乎问题链接（如「是否应该……」「……过分吗」），服务端将通过知乎开放平台取材并缓存同题快照。</p>
   {% if view.source_error %}
     <div class="flash" role="alert">

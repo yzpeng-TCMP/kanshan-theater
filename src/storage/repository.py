@@ -199,26 +199,37 @@ class SQLiteRepository:
         finally:
             conn.close()
 
-    def has_prewarmed_for_stances(
+    @staticmethod
+    def _reusable_game_id(
+        conn: sqlite3.Connection,
+        material_version: str,
+        stance_id: str,
+    ) -> Optional[str]:
+        row = conn.execute(
+            """
+            SELECT game_id FROM fixed_games
+            WHERE material_version = ? AND stance_id = ? AND reason_is_empty = 1
+            ORDER BY is_seed DESC, created_at DESC, rowid DESC
+            LIMIT 1
+            """,
+            (material_version, stance_id),
+        ).fetchone()
+        return row["game_id"] if row is not None else None
+
+    def get_reusable_game_ids(
         self,
         material_version: str,
         stance_ids: Sequence[str],
-    ) -> bool:
-        """检查指定材料版本的每个立场是否均已有可用的空理由预热成品。"""
-        expected = {sid for sid in stance_ids if sid}
-        if not expected:
-            return False
+    ) -> Dict[str, str]:
+        """返回各立场的空理由首票将优先复用的剧本。"""
         conn = self._connect()
         try:
-            rows = conn.execute(
-                """
-                SELECT DISTINCT stance_id FROM fixed_games
-                WHERE material_version = ? AND reason_is_empty = 1
-                """,
-                (material_version,),
-            ).fetchall()
-            available = {row["stance_id"] for row in rows}
-            return expected.issubset(available)
+            game_ids = {}
+            for stance_id in stance_ids:
+                game_id = self._reusable_game_id(conn, material_version, stance_id)
+                if game_id is not None:
+                    game_ids[stance_id] = game_id
+            return game_ids
         finally:
             conn.close()
 
@@ -287,17 +298,9 @@ class SQLiteRepository:
 
             reusable_game_id: Optional[str] = None
             if snapshot.source_mode == SOURCE_MODE_CURATED and reason is None:
-                reusable = conn.execute(
-                    """
-                    SELECT game_id FROM fixed_games
-                    WHERE material_version = ? AND stance_id = ? AND reason_is_empty = 1
-                    ORDER BY is_seed DESC, created_at DESC, rowid DESC
-                    LIMIT 1
-                    """,
-                    (snapshot.material_version, stance_id),
-                ).fetchone()
-                if reusable is not None:
-                    reusable_game_id = reusable["game_id"]
+                reusable_game_id = self._reusable_game_id(
+                    conn, snapshot.material_version, stance_id
+                )
 
             req_id = f"req_{uuid4().hex[:12]}"
             if reusable_game_id is not None:

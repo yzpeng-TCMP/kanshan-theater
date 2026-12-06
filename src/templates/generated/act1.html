@@ -8,9 +8,9 @@
 
 <section class="card role-cast-card act1-stage-card">
   <div class="role-cast-banner">
-    <p class="role-cast-kicker">本场演出，你要扮演的是：</p>
+    <p class="role-cast-vote"><span class="tag tag-ai">你的首票：{{ view.vote.stance_label }}</span></p>
+    <p class="role-cast-kicker">换位入戏 · 本场演出，你要扮演的是：</p>
     <h1 class="role-cast-name">{{ view.role.label }}</h1>
-    <span class="tag tag-ai">体验立场：{{ view.role.target_stance_label }}</span>
   </div>
 
   {% if view.role.is_composite %}

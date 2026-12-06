@@ -84,9 +84,9 @@ def test_static_css_and_ballot_page_render_cleanly():
     assert "18.8万的彩礼真的很过分吗？" in html
     assert "https://www.zhihu.com/question/1905619148186317842" in html
     assert "你的选择是？" in html
-    assert "由你亲手落下的第一票" in html
-    assert "婚前先给足" in html
-    assert "先重新谈金额和安排" in html
+    assert "开演后小剧场会反转视角" in html
+    assert "既然说好会回礼退还，婚前就该按约定先凑齐" in html
+    assert "凑钱要挪装修款或借债，哪怕会退还也该先重谈" in html
     assert "我这样选，是因为……" in html
     assert "首演理由留空即可开演；填写后，AI 会按你的困惑重新编排" in html
 
@@ -98,7 +98,7 @@ def test_blank_reason_submission_and_invalid_vote_handling():
     # 1. 未选立场被拒收
     bad_resp = client.post("/play/vote", data={"reason": "只写理由不选立场"})
     assert bad_resp.status_code == 400
-    assert "请先选择一个立场选项" in bad_resp.get_data(as_text=True)
+    assert "请先选一项，再换位入戏" in bad_resp.get_data(as_text=True)
 
     # 2. 理由留空可正常提交并进入等待页
     vote_resp = client.post(
@@ -112,7 +112,7 @@ def test_blank_reason_submission_and_invalid_vote_handling():
     assert wait_resp.status_code == 200
     wait_html = wait_resp.get_data(as_text=True)
     assert "查看已准备好的演练结果" in wait_html
-    assert "你未填写具体理由" in wait_html
+    assert "开演后，你会换到一位当事人的位置做决定" in wait_html
     assert f"/play/api/status/{req_id}" in wait_html
     assert "AI 正在生成后续剧目" in wait_html
     assert "演员排练中，请稍等……" in wait_html
@@ -358,11 +358,12 @@ def test_act1_and_act2_branch_divergence_composite_role_and_no_spoilers():
         assert '<h1 id="ending-result">后续</h1>' in end_html
         assert 'href="#ending-result">回看后续</a>' in end_html
         assert custom_reason in end_html
-        assert "婚前先给足" in end_html
+        assert "既然说好会回礼退还，婚前就该按约定先凑齐" in end_html
         assert "<strong>未知的幕后情况</strong>" in end_html
         assert "<h2>首票与原问题</h2>" in end_html
         assert "保留为未知" not in end_html
-        assert '<p class="perspective-takeaway-label">你当时的顾虑</p>' in end_html
+        assert "看到了对方的顾虑" not in end_html
+        assert "你扮演「正在谈婚论嫁、同时盘算婚后保障的女方」时的顾虑" in end_html
         assert '<p class="perspective-takeaway-body">你担心' in end_html
         assert "data-featured-source" in end_html
         assert "相关知乎原文" in end_html
@@ -386,7 +387,7 @@ def test_opposite_stance_renegotiate_and_empty_reason_ending_replay():
     req_id = _extract_req_id_from_location(vote_resp.headers["Location"])
 
     act1_html = client.get(f"/play/game/{req_id}/act1").get_data(as_text=True)
-    assert "体验立场：婚前先给足" in act1_html
+    assert "你的首票：凑钱要挪装修款或借债，哪怕会退还也该先重谈" in act1_html
     # 第一幕严格不提前剧透订婚当天退回 16 万元的事实
     assert "16 万元" not in act1_html
 
