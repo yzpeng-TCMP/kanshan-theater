@@ -113,23 +113,6 @@ button,
   color: #3f337d;
 }
 
-.change-card {
-  border-color: #cbdcf8;
-  background: #f5f8fe;
-}
-
-.constraint-box {
-  margin: 12px 0;
-  padding: 12px 14px;
-  border: 1px solid #efd5bc;
-  border-radius: 10px;
-  background: #fcf6ef;
-}
-
-.constraint-box p {
-  margin: 4px 0 0;
-}
-
 .claims-block {
   margin-top: 14px;
   padding-top: 12px;
@@ -387,6 +370,10 @@ button,
 
 .option {
   min-height: 44px;
+}
+
+#ending-result {
+  scroll-margin-top: 4.5rem;
 }
 
 .replay-list {

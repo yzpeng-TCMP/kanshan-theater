@@ -442,7 +442,6 @@ def build_act2_view(
             },
             "chosen_opt1": {
                 "id": chosen_opt1["id"],
-                "label": chosen_opt1["label"],
             },
             "change": {
                 "id": change["id"],

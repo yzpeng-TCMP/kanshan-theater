@@ -22,7 +22,7 @@
 {{ render_proscenium(theater, stage_tag="CURTAIN CALL", label="终幕谢幕 · 对照原回答") }}
 
 <section class="card">
-  <h1>这次决定引出的后续</h1>
+  <h1 id="ending-result">这次决定引出的后续</h1>
   <p>{{ view.ending.result }}</p>
 
   <div class="unknown-box">
@@ -133,8 +133,7 @@
     </li>
     <li class="replay-journey-item">
       <div class="replay-step">
-        <p class="replay-step-title">终幕 · 后续结果</p>
-        <p>{{ view.ending.result }}</p>
+        <p class="replay-step-title"><a href="#ending-result">终幕 · 回看后续结果</a></p>
       </div>
     </li>
   </ol>

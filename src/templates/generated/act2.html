@@ -1,33 +1,23 @@
 {% extends "generated/_stage_base.html" %}
 {% from "generated/_claims_list.html" import render_claims_disclosure %}
-{% from "generated/_theater_proscenium.html" import render_proscenium, render_stage_divider %}
+{% from "generated/_theater_proscenium.html" import render_proscenium %}
 
 {% block content %}
 {% include "generated/_preview_banner.html" %}
 {{ render_proscenium(theater, stage_tag="ACT II", label="第二幕 · 变化后的舞台") }}
 
-<section class="card change-card">
-  <p class="hint">你刚才在第一幕选择了：<strong>{{ view.chosen_opt1.label }}</strong></p>
-  <h2>第一步行动留下的变化</h2>
-  <p>{{ view.change.description }}</p>
-</section>
-
-{{ render_stage_divider(theater) }}
-
 <section class="card">
   <p class="eyebrow">扮演角色：{{ view.role.label }}</p>
-  <h2>后来的处境</h2>
-  <p>{{ view.act2.situation }}</p>
-
-  <div class="constraint-box">
-    <span class="tag tag-pending">刚才的选择怎样影响眼前的办法与代价</span>
-    <p>{{ view.act2.constraint }}</p>
+  <h2>你的处境</h2>
+  <div class="act2-situation">
+    <p>{{ view.change.description }}</p>
+    <p>{{ view.act2.situation }} {{ view.act2.constraint }}</p>
   </div>
 
   {{ render_claims_disclosure(
     view.act2.merged_claims,
     view.act2.claim_kinds,
-    title="展开查看第二幕依据与约束标注",
+    title="展开查看本幕依据",
     show_source_links=false
   ) }}
 
@@ -35,7 +25,7 @@
     <input type="hidden" name="opt1" value="{{ view.chosen_opt1.id }}">
     <div class="act-decision-cue">
       <span class="act-cue-tag">第二幕 · 轮到你上场</span>
-      <p class="act-cue-prompt">来到第二幕，那么接下来，你要怎么做？</p>
+      <p class="act-cue-prompt">接下来，你怎么做？</p>
     </div>
     {% for opt in view.act2.options %}
       <button

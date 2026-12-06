@@ -297,7 +297,10 @@ def test_act1_and_act2_branch_divergence_composite_role_and_no_spoilers():
     )
     assert choose_b1.status_code == 303
     act2_b1_html = client.get(choose_b1.headers["Location"]).get_data(as_text=True)
-    assert "来到第二幕，那么接下来，你要怎么做？" in act2_b1_html
+    assert "接下来，你怎么做？" in act2_b1_html
+    act2_copy = act2_b1_html.split('<div class="act2-situation">', 1)[1].split("</div>", 1)[0]
+    assert act2_b1_html.count("<h2>你的处境</h2>") == 1
+    assert act2_copy.count("<p>") == 2
     assert "打乱了原定的结婚时间表" in act2_b1_html
     assert "第二次见面你再次说明彩礼会退还男方父母" in act2_b1_html
     assert "opt2_clarify_hold" in act2_b1_html
@@ -351,7 +354,9 @@ def test_act1_and_act2_branch_divergence_composite_role_and_no_spoilers():
         )
         assert step2_resp.status_code == 303
         end_html = client.get(step2_resp.headers["Location"]).get_data(as_text=True)
-        assert expected_phrase in end_html
+        assert end_html.count(expected_phrase) == 1
+        assert 'id="ending-result"' in end_html
+        assert 'href="#ending-result"' in end_html
         assert custom_reason in end_html
         assert "婚前先给足" in end_html
         assert "一些未交代的幕后情况" in end_html

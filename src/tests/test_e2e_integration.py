@@ -585,8 +585,10 @@ def test_e2e_bundled_debut_seeds_zero_wait_both_sides(tmp_path: Path):
     pay_act2_1 = client_pay.get(
         f"/play/game/{pay_req}/act2?opt1=a1_opt1"
     ).get_data(as_text=True)
-    assert "8.8万元婚房装修款仍在" in pay_act2_1
-    assert "8.8万元彩礼差额" in pay_act2_1
+    pay_act2_copy = pay_act2_1.split('<div class="act2-situation">', 1)[1].split("</div>", 1)[0]
+    assert "你保住了8.8万元装修款，彩礼还差8.8万元" in pay_act2_copy
+    assert "装修队来催款" in pay_act2_copy
+    assert "8.8万元" not in pay_act2_copy.split("</p>", 1)[1]
     assert "临时借款补装修" not in pay_act2_1
     assert "补上装修款" not in pay_act2_1
     assert "装修得以如期进行" not in pay_act2_1
@@ -594,14 +596,16 @@ def test_e2e_bundled_debut_seeds_zero_wait_both_sides(tmp_path: Path):
     pay_end_1 = client_pay.get(
         f"/play/game/{pay_req}/ending?opt1=a1_opt1&opt2=a2_1_opt1"
     ).get_data(as_text=True)
-    assert "保住了账上的8.8万元婚房装修款" in pay_end_1
+    assert "订婚准备" in pay_end_1
+    assert "最后谈成的彩礼和回礼金额" in pay_end_1
     assert "https://www.zhihu.com/question/2018156788000798206/answer/2083212829167973263" in pay_end_1
 
     pay_end_2 = client_pay.get(
         f"/play/game/{pay_req}/ending?opt1=a1_opt1&opt2=a2_1_opt2"
     ).get_data(as_text=True)
     assert "保留装修款，尝试另筹8.8万元彩礼差额" in pay_end_2
-    assert "能否借到、借款成本高低以及女方家最终回礼多少均尚未知" in pay_end_2
+    assert "能否借到8.8万元彩礼差额，以及借款成本" in pay_end_2
+    assert "女方家最终回礼的金额和时间" in pay_end_2
     assert "装修款缺口由短期借款顶住" not in pay_end_2
     assert "男方，酒心糖三角" in pay_end_2
 
@@ -609,15 +613,15 @@ def test_e2e_bundled_debut_seeds_zero_wait_both_sides(tmp_path: Path):
     pay_act2_2 = client_pay.get(
         f"/play/game/{pay_req}/act2?opt1=a1_opt2"
     ).get_data(as_text=True)
-    assert "8.8万元装修缺口" in pay_act2_2
-    assert "装修得以如期进行" not in pay_act2_2
+    assert "装修款也因此有了8.8万元的缺口" in pay_act2_2
+    for spoiler in ("装修得以如期进行", "16万元"):
+        assert spoiler not in pay_act2_2
 
     for opt2_id in ("a2_2_opt1", "a2_2_opt2"):
         end_html = client_pay.get(
             f"/play/game/{pay_req}/ending?opt1=a1_opt2&opt2={opt2_id}"
         ).get_data(as_text=True)
-        assert "装修得以如期进行" in end_html
-        assert "16万元" in end_html
+        assert "原回答里，女方母亲在订婚当天留下2.8万元，把16万元退给男方父母" in end_html
         assert "https://www.zhihu.com/question/2018156788000798206/answer/2083212829167973263" in end_html
 
     # 2. 先重新谈金额和安排 -> 同主题另一户家庭女方（e2）四条路径完整核验
