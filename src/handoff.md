@@ -18,8 +18,8 @@
 
 ## 随后做什么
 
-1. **确认 GHCR 镜像构建并设为 Public**：在 GitHub Actions 检查 `Build and Push Standpoint Life Image` 构建通过，并在 GitHub Packages 将 `standpoint-life` 设为 Public（或在 Sealos 填镜像凭证）。
-2. **部署至 Sealos 公有云中国大陆区（方案 A）并公网验收**：按 [README.md](README.md) 填入 `ghcr.io/yzpeng-tcmp/standpoint-life:latest`（副本数 `1`、挂载 `/app/instance` PVC、后台填齐 `SECRET_KEY` / `OPENAI_API_KEY` / `ZHIHU_ACCESS_SECRET` 等环境变量），实测 `/healthz`、首演两侧零等待开场、粘贴陌生知乎链接实测（含 `question answers` + `search zhihu` 联机）、以及大陆手机 4G/5G 无痕浏览器与微信内置浏览器可达性；若默认域名受微信拦截，按[技术选型决策](docs/decisions-tech.md)方案 B 切至香港轻量服务器 + 自购域名。
-3. **回填公网链接并完成 S3 提报（12 月 7 日 10:00 截止）**：将公网 HTTPS 链接填入 [根目录 README](../README.md) 与 [产品说明计划书](../产品说明计划书.md) 并推送远端；在官方提报页提交公网链接、复制计划书 Markdown、附公开 GitHub 仓库链接及可选 60–90 秒演示视频，知乎登录回调地址留空即可（免登录版）。
+1. **已完成 Sealos 北京区公网部署**：实例 `kanshan-theater-jtafqvpa`（命名空间 `ns-u580knyj`，Secret `kanshan-theater-secrets`，2 GiB PVC `/app/instance`）已上线，公网地址 <https://kanshan-ghfikrvy.sealosbja.site>（`/healthz` 200、首演两侧零等待 E2E、`zhihu-cli quota` 与 DeepSeek `/models` 均已验证通过，详见[验收记录](docs/验收记录.md)）。
+2. **手机与微信真机终验**：用大陆手机 4G/5G 无痕浏览器及微信内置浏览器打开 <https://kanshan-ghfikrvy.sealosbja.site> 实测体验（并抽测 1 局自定义理由实时生成 + 1 条陌生知乎问题链接）；若默认域名被微信拦截，立即按[技术选型决策](docs/decisions-tech.md)方案 B 切至香港轻量服务器 + 自购域名。
+3. **推送文档更新并完成 S3 官方提报（12 月 7 日 10:00 截止）**：将回填公网地址的 [根目录 README](../README.md) 与 [产品说明计划书](../产品说明计划书.md) 推送至 GitHub `main`；在官方提报页填写公网链接、复制计划书 Markdown、附开源仓库链接及可选 60–90 秒演示视频，知乎登录回调地址留空即可。
 
 产品取舍查[产品设计书](产品设计书.md)与[产品决策](docs/decisions-product.md)，实测证据写入[验收记录](docs/验收记录.md)，参赛计划书见[产品说明计划书](../产品说明计划书.md)，启动与测试见 [README](README.md)。
