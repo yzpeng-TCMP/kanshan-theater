@@ -10,7 +10,11 @@ from typing import Any, Mapping, Optional, Union
 from flask import Flask, jsonify, render_template
 
 from generation.client import ModelClient
-from player_web import StaticPreviewBackend, create_generated_blueprint
+from player_web import (
+    StaticPreviewBackend,
+    build_theater_context,
+    create_generated_blueprint,
+)
 from player_web.blueprint import PlayerBackend
 from sources import SourceService, ZhihuCLIAdapter
 from storage import (
@@ -92,8 +96,16 @@ def create_app(
         view = {
             "title": "两幕换位小剧场",
             "fictional_note": "当事人的原话出处与演练推演边界将随具体议题分别标明。",
+            "curtain_open": False,
+            "curtain_label": "",
+            "stage_tag": "STANDPOINT",
         }
-        return render_template("index.html", view=view, text_byte_limits={})
+        return render_template(
+            "index.html",
+            view=view,
+            theater=build_theater_context(),
+            text_byte_limits={},
+        )
 
     @app.get("/healthz")
     def healthz():

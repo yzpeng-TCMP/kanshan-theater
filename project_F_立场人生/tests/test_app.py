@@ -24,6 +24,10 @@ def test_healthz_and_index_sqlite_default(tmp_path: Path):
     assert "立场人生" in html
     assert "高额彩礼" in html
     assert "/play" in html
+    assert "theater-mode" in html
+    assert "cover_capsule.png" in html
+    assert "分歧总是存在的，但人们从未放弃过互相理解的尝试" in html
+    assert "进入小剧场开始体验" in html
 
     css = client.get("/static/style.css")
     assert css.status_code == 200

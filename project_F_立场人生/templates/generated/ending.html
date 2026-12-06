@@ -2,6 +2,21 @@
 {% from "generated/_claims_list.html" import render_claims %}
 {% from "generated/_theater_proscenium.html" import render_proscenium, render_stage_divider %}
 
+{% macro render_replay_connector(label) -%}
+<div class="replay-connector" aria-hidden="true">
+  <svg class="replay-connector-svg" viewBox="0 0 84 44" width="84" height="44" fill="none">
+    <line x1="22" y1="2" x2="22" y2="33" stroke="#c59b49" stroke-width="2" stroke-dasharray="3 3" stroke-linecap="round"/>
+    <path d="M15 28L22 38L29 28" stroke="#841d29" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="56" cy="12" r="3.4" fill="#841d29"/>
+    <path d="M56 16.5L54.5 25.5L49.5 34M54.5 25.5L61.5 33.5M50 21L55.5 19L61.5 22.5" stroke="#841d29" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M42 37.5H74" stroke="#dfc690" stroke-width="1.4" stroke-linecap="round"/>
+    <circle cx="46" cy="37.5" r="1.3" fill="#c59b49"/>
+    <circle cx="70" cy="37.5" r="1.3" fill="#c59b49"/>
+  </svg>
+  <span class="replay-connector-label">{{ label }}</span>
+</div>
+{%- endmacro %}
+
 {% block content %}
 {% include "generated/_preview_banner.html" %}
 {{ render_proscenium(theater, stage_tag="CURTAIN CALL", label="终幕谢幕 · 对照原回答") }}
@@ -11,7 +26,7 @@
   <p>{{ view.ending.result }}</p>
 
   <div class="unknown-box">
-    <strong>以下情况在现有材料中没有交代（保留为未知）</strong>
+    <strong>一些未交代的幕后情况</strong>
     {% if view.ending.still_unknown %}
       <ul>
         {% for item in view.ending.still_unknown %}
@@ -19,7 +34,7 @@
         {% endfor %}
       </ul>
     {% else %}
-      <p class="hint">本路径结果未列出额外未知项，具体成立边界请对照下方出处。</p>
+      <p class="hint">本场演出已交代主要经过，更多背景可对照下方原文。</p>
     {% endif %}
   </div>
 </section>
@@ -44,9 +59,12 @@
     {% endif %}
   </div>
 
-  <p class="hint">
-    本局你跟随了「{{ view.role.label }}」，看到了对方的顾虑：{{ view.role.perspective }}
-  </p>
+  <div class="perspective-takeaway">
+    <p class="perspective-takeaway-label">
+      本场演出中，你扮演了「{{ view.role.label }}」，看到了对方的顾虑
+    </p>
+    <p class="perspective-takeaway-body">{{ view.role.perspective }}</p>
+  </div>
   {% if view.role.is_composite %}
     <div class="composite-box">
       <span class="tag tag-ai">综合角色出处说明</span>
@@ -58,26 +76,37 @@
 {{ render_stage_divider(theater) }}
 
 <section class="card">
-  <h2>本路径两幕回放</h2>
-  <ol class="replay-list">
-    <li class="replay-step">
-      <p class="replay-step-title">1. 第一幕处境与你的选择</p>
-      <p>{{ view.replay.act1_situation }}</p>
-      <p><strong>你的选择：</strong>{{ view.replay.opt1_label }}</p>
+  <h2>演出回放</h2>
+  <ol class="replay-list replay-journey">
+    <li class="replay-journey-item">
+      <div class="replay-step">
+        <p class="replay-step-title">第一幕 · 当下的处境与你的选择</p>
+        <p>{{ view.replay.act1_situation }}</p>
+        <p><strong>你的选择：</strong>{{ view.replay.opt1_label }}</p>
+      </div>
+      {{ render_replay_connector("选择落地 · 引发变化") }}
     </li>
-    <li class="replay-step">
-      <p class="replay-step-title">2. 留下的具体变化</p>
-      <p>{{ view.replay.change_description }}</p>
+    <li class="replay-journey-item">
+      <div class="replay-step">
+        <p class="replay-step-title">幕间转折 · 留下的具体变化</p>
+        <p>{{ view.replay.change_description }}</p>
+      </div>
+      {{ render_replay_connector("带着变化 · 步入第二幕") }}
     </li>
-    <li class="replay-step">
-      <p class="replay-step-title">3. 第二幕新处境、约束与你的决定</p>
-      <p>{{ view.replay.act2_situation }}</p>
-      <p><strong>核心约束：</strong>{{ view.replay.act2_constraint }}</p>
-      <p><strong>你的决定：</strong>{{ view.replay.opt2_label }}</p>
+    <li class="replay-journey-item">
+      <div class="replay-step">
+        <p class="replay-step-title">第二幕 · 新处境、约束与你的决定</p>
+        <p>{{ view.replay.act2_situation }}</p>
+        <p><strong>核心约束：</strong>{{ view.replay.act2_constraint }}</p>
+        <p><strong>你的决定：</strong>{{ view.replay.opt2_label }}</p>
+      </div>
+      {{ render_replay_connector("尘埃落定 · 迎来后续") }}
     </li>
-    <li class="replay-step">
-      <p class="replay-step-title">4. 后续结果</p>
-      <p>{{ view.ending.result }}</p>
+    <li class="replay-journey-item">
+      <div class="replay-step">
+        <p class="replay-step-title">终幕 · 后续结果</p>
+        <p>{{ view.ending.result }}</p>
+      </div>
     </li>
   </ol>
 

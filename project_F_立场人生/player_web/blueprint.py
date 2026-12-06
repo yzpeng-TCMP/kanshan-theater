@@ -168,6 +168,18 @@ class StaticPreviewBackend:
         return req_id
 
 
+def build_theater_context() -> Dict[str, Any]:
+    """解析小剧场静态图与转场 GIF 槽位并补全 Flask 静态 URL。"""
+    static_folder = current_app.static_folder
+    static_dir = Path(static_folder) if static_folder else None
+    resolved = resolve_theater_assets(static_dir)
+    for group_name in ("stage", "transitions"):
+        for slot in resolved[group_name].values():
+            sf = slot["static_filename"]
+            slot["url"] = url_for("static", filename=sf) if sf else None
+    return resolved
+
+
 def create_generated_blueprint(
     backend: Optional[PlayerBackend] = None,
     *,
@@ -177,19 +189,9 @@ def create_generated_blueprint(
     store: PlayerBackend = backend or StaticPreviewBackend()
     bp = Blueprint("generated", __name__, url_prefix=url_prefix)
 
-    def _theater_context() -> Dict[str, Any]:
-        static_folder = current_app.static_folder
-        static_dir = Path(static_folder) if static_folder else None
-        resolved = resolve_theater_assets(static_dir)
-        for group_name in ("stage", "transitions"):
-            for slot in resolved[group_name].values():
-                sf = slot["static_filename"]
-                slot["url"] = url_for("static", filename=sf) if sf else None
-        return resolved
-
     @bp.context_processor
     def inject_theater_assets() -> Dict[str, Any]:
-        return {"theater": _theater_context()}
+        return {"theater": build_theater_context()}
 
     def _missing_submission_redirect():
         flash("未找到对应的演练记录，请先在带题页投出首票。")
@@ -677,6 +679,6 @@ def create_generated_blueprint(
 
     @bp.get("/api/theater-manifest")
     def theater_manifest_api():
-        return jsonify({"ok": True, **_theater_context()})
+        return jsonify({"ok": True, **build_theater_context()})
 
     return bp

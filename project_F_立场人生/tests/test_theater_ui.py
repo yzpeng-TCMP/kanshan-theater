@@ -40,9 +40,7 @@ def test_default_theater_assets_and_static_files():
     assert "data-transition-slot" in js_text
     assert "initWaitingMonitor" in js_text
     assert "POLL_INTERVAL_MS = 2500" in js_text
-    assert "正在梳理知乎当事人的处境与时间线…" in js_text
-    assert "AI 正在推演第一幕取舍与第二幕后续分支…" in js_text
-    assert "正在独立复核出处与防剧透规则，马上开场…" in js_text
+    assert "幕布即将拉开，马上开演！" in js_text
     assert "insufficient_material" in js_text
 
     manifest_resp = client.get("/play/api/theater-manifest")
@@ -79,12 +77,12 @@ def test_curtain_and_transition_hooks_across_acts():
     )
     req_id = _extract_req_id(vote_resp.headers["Location"])
 
-    # 等待页：进入第一幕的链接挂载 enter_act1 转场槽位，并包含候场计时与 AI 思考提示
+    # 等待页：进入第一幕的链接挂载 enter_act1 转场槽位，并包含候场计时与排练提示
     wait_html = client.get(f"/play/waiting/{req_id}").get_data(as_text=True)
     assert 'data-transition-slot="enter_act1"' in wait_html
     assert "data-waiting-monitor" in wait_html
     assert 'data-ready-transition-slot="enter_act1"' in wait_html
-    assert "AI Thinking · 正在思考并编排剧本" in wait_html
+    assert "演员排练中，请稍等……" in wait_html
     assert "data-curtain-overlay" not in wait_html
 
     # 第一幕：带幕布拉开动画，行动按钮挂载 enter_act2 转场槽位

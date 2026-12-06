@@ -210,9 +210,9 @@
     if (!box) return;
 
     var elapsedEl = box.querySelector('[data-waiting-elapsed]');
+    var headlineEl = box.querySelector('[data-waiting-headline]');
     var phaseEl = box.querySelector('[data-waiting-phase]');
     var overtimeEl = box.querySelector('[data-waiting-overtime]');
-    var stepDots = box.querySelectorAll('[data-waiting-step]');
 
     var isPreview = box.getAttribute('data-is-preview') === '1';
     var initialStatus = box.getAttribute('data-initial-status') || '';
@@ -237,43 +237,13 @@
       return sec < 10 ? '0' + sec : String(sec);
     }
 
-    function resolvePhase(sec) {
-      if (sec < 8) {
-        return {
-          index: 0,
-          text: '正在梳理知乎当事人的处境与时间线…',
-        };
-      }
-      if (sec < 20) {
-        return {
-          index: 1,
-          text: 'AI 正在推演第一幕取舍与第二幕后续分支…',
-        };
-      }
-      return {
-        index: 2,
-        text: '正在独立复核出处与防剧透规则，马上开场…',
-      };
-    }
-
     function renderWaitingProgress() {
       if (stopped) return;
       var elapsedSec = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
-      var phase = resolvePhase(elapsedSec);
 
       if (elapsedEl) {
         elapsedEl.textContent =
-          '已思考 ' + formatTwoDigits(elapsedSec) + ' 秒 / 预计约 30 秒';
-      }
-      if (phaseEl) {
-        phaseEl.textContent = phase.text;
-      }
-      for (var i = 0; i < stepDots.length; i++) {
-        var dot = stepDots[i];
-        var isActive = i <= phase.index;
-        var isCurrent = i === phase.index;
-        dot.classList.toggle('is-active', isActive);
-        dot.classList.toggle('is-current', isCurrent);
+          '已候场 ' + formatTwoDigits(elapsedSec) + ' 秒 · 预计约 30 秒';
       }
       if (overtimeEl) {
         if (elapsedSec >= 45) {
@@ -300,8 +270,11 @@
       if (!targetUrl) return;
       stopTimers();
       if (status === 'ready') {
+        if (headlineEl) {
+          headlineEl.textContent = '幕布即将拉开，马上开演！';
+        }
         if (phaseEl) {
-          phaseEl.textContent = '剧本已准备就绪，即将开场…';
+          phaseEl.textContent = '剧目已排演就绪，正在入场……';
         }
         if (transitionApi && typeof transitionApi.playTransition === 'function') {
           transitionApi.playTransition(readySlot, function () {
@@ -310,7 +283,7 @@
           return;
         }
       } else if (phaseEl) {
-        phaseEl.textContent = '已取得最新状态，正在跳转…';
+        phaseEl.textContent = '已取得最新结果，正在跳转……';
       }
       window.location.assign(targetUrl);
     }

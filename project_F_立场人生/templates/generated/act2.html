@@ -17,7 +17,7 @@
 {{ render_stage_divider(theater) }}
 
 <section class="card">
-  <p class="eyebrow">{{ view.role.label }}</p>
+  <p class="eyebrow">扮演角色：{{ view.role.label }}</p>
   <h2>后来的处境</h2>
   <p>{{ view.act2.situation }}</p>
 
@@ -30,7 +30,10 @@
 
   <form class="choice-form" method="post" action="{{ url_for('generated.act2_choose', req_id=view.request_id) }}">
     <input type="hidden" name="opt1" value="{{ view.chosen_opt1.id }}">
-    <p class="hint">在此条件下，你第二幕会怎么选？</p>
+    <div class="act-decision-cue">
+      <span class="act-cue-tag">第二幕 · 轮到你上场</span>
+      <p class="act-cue-prompt">来到第二幕，那么接下来，你要怎么做？</p>
+    </div>
     {% for opt in view.act2.options %}
       <button
         type="submit"
@@ -39,7 +42,7 @@
         value="{{ opt.id }}"
         data-transition-slot="enter_ending"
       >
-        <span class="choice-step-label">第二幕行动 {{ loop.index }}</span>
+        <span class="choice-step-label">行动 {{ loop.index }}</span>
         {{ opt.label }}
       </button>
     {% endfor %}

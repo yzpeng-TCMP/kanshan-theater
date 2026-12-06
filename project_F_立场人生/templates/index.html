@@ -1,17 +1,41 @@
-{% extends "base.html" %}
+{% extends "generated/_stage_base.html" %}
+{% from "generated/_theater_proscenium.html" import render_proscenium, render_ticket_emblem %}
+
 {% block content %}
-<section class="card">
-  <p class="eyebrow">知乎黑客松 S3 · AI × 知识与探索</p>
-  <h1>《立场人生》两幕换位小剧场</h1>
-  <p class="lede">
-    从一道有分歧的知乎问题出发，先投出你此刻的首票，再走进持相反立场当事人的两幕处境，最后带着原话与知乎原文出处回到原问题。
+{{ render_proscenium(theater, stage_tag="立场人生", label="两幕换位小剧场") }}
+
+<section class="card landing-card">
+  <figure class="landing-cover">
+    <img
+      src="{{ url_for('static', filename='generated/theater/cover_capsule.png') }}"
+      alt="《立场人生》两幕换位小剧场宣传主图"
+      width="1376"
+      height="768"
+    >
+  </figure>
+
+  <div class="ticket-card-head landing-head">
+    <div>
+      <p class="eyebrow">知乎黑客松 S3 · 换位小剧场</p>
+      <h1 class="landing-title">《立场人生》两幕换位小剧场</h1>
+    </div>
+    {{ render_ticket_emblem(theater) }}
+  </div>
+
+  <p class="landing-lede">
+    分歧总是存在的，但人们从未放弃过互相理解的尝试。用一个小剧场，去体验对方的一小段人生吧！
   </p>
+
   <p class="chips">
     <span class="chip">首演议题：高额彩礼</span>
     <span class="chip">支持粘贴其他知乎问题链接</span>
   </p>
-  <div class="cta-stack" style="margin-top: 16px;">
-    <a class="primary btn-link" href="{{ url_for('generated.ballot') }}">进入小剧场开始体验</a>
+
+  <div class="cta-stack landing-cta-wrap">
+    <a class="primary btn-link theater-cta-btn" href="{{ url_for('generated.ballot') }}">
+      <span>进入小剧场开始体验</span>
+      <span class="theater-cta-arrow" aria-hidden="true">→</span>
+    </a>
   </div>
 </section>
 {% endblock %}

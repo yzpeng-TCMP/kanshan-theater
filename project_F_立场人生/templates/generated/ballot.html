@@ -5,15 +5,16 @@
 {% include "generated/_preview_banner.html" %}
 {{ render_proscenium(theater, stage_tag="小剧场入场", label="先凭直觉取票选边") }}
 
-<section class="card">
+<section class="card topic-spotlight-card">
   <div class="ticket-card-head">
     <div>
-      <h1>{{ view.question.title }}</h1>
+      <p class="topic-lead-label">本场演出讨论的问题是：</p>
+      <h1 class="topic-title">{{ view.question.title }}</h1>
     </div>
     {{ render_ticket_emblem(theater) }}
   </div>
   {% if view.question.background %}
-    <p class="lede">{{ view.question.background }}</p>
+    <p class="lede topic-background">{{ view.question.background }}</p>
   {% endif %}
   <p class="chips">
     {% if view.source_mode == 'curated' %}
@@ -30,8 +31,10 @@
 
 {{ render_stage_divider(theater) }}
 
-<section class="card">
-  <h2>{{ view.question.ballot_prompt }}</h2>
+<section class="card ballot-action-card">
+  <p class="ballot-act-kicker">你的选择是？</p>
+  <h2 class="ballot-prompt">{{ view.question.ballot_prompt }}</h2>
+  <p class="ballot-stakes-note">由你亲手落下的第一票，将决定本场演出进入哪一方的人生，并开启接下来的两幕剧情。</p>
   {{ validation_message("ballot") }}
 
   <form method="post" action="{{ url_for('generated.submit_vote') }}" data-single-submit>
@@ -77,7 +80,7 @@
     {% endif %}
 
     <div class="cta-stack">
-      <button type="submit" class="primary" data-submit-button>投出首票，走进另一方视角</button>
+      <button type="submit" class="primary theater-cta-btn" data-submit-button>投出首票，走进另一方视角</button>
     </div>
   </form>
 </section>

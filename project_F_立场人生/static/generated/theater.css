@@ -473,14 +473,246 @@ body.theater-mode {
   }
 }
 
-/* 候场等待区：克制暖色剧场风 AI 思考状态与三段进度反馈 */
+/* 首页宣传主图与醒目剧场主按钮 */
+.landing-cover {
+  margin: 0 0 16px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #d9c49d;
+  background: #1f1216;
+}
+
+.landing-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.landing-head {
+  margin-bottom: 10px;
+}
+
+.landing-title {
+  margin: 4px 0 0;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #1b1719;
+}
+
+.landing-lede {
+  margin: 12px 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.75;
+  color: #2b2623;
+}
+
+.landing-cta-wrap {
+  margin-top: 18px;
+}
+
+.theater-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  padding: 14px 22px;
+  border: 1.5px solid #dfb45e;
+  border-radius: 12px;
+  background: #7b1824;
+  color: #fffdf8;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  box-shadow: 0 5px 14px rgba(89, 17, 25, 0.26);
+}
+
+.theater-cta-btn:hover,
+.theater-cta-btn:focus-visible {
+  background: #921f2d;
+  border-color: #f0cd7d;
+  color: #fffdf8;
+}
+
+.theater-cta-btn:active {
+  background: #5f111a;
+}
+
+.theater-cta-arrow {
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* 带题页：突出本场讨论问题，清晰区分首票行动区 */
+.theater-mode .topic-spotlight-card {
+  padding: 24px 20px;
+  border: 1.5px solid #cfa962;
+  background: #fffaf0;
+}
+
+.topic-lead-label {
+  margin: 0 0 6px;
+  color: #7b1824;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.topic-title {
+  margin: 0 0 12px;
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #1a1517;
+}
+
+.topic-background {
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.ballot-act-kicker {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #f5e9d2;
+  color: #7b1824;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ballot-prompt {
+  margin: 0 0 6px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.ballot-stakes-note {
+  margin: 0 0 14px;
+  color: #5b4d3c;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+/* 第一幕/第二幕：角色登场与玩家行动提示 */
+.role-cast-banner {
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border: 1.5px solid #d5b476;
+  border-radius: 12px;
+  background: #fbf4e4;
+}
+
+.role-cast-kicker {
+  margin: 0 0 4px;
+  color: #7b1824;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.role-cast-name {
+  margin: 0 0 8px;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #1a1517;
+}
+
+.act-decision-cue {
+  margin: 4px 0 2px;
+  padding: 12px 14px;
+  border: 1px solid #dfc596;
+  border-radius: 10px;
+  background: #fbf5e7;
+}
+
+.act-cue-tag {
+  display: inline-block;
+  margin-bottom: 4px;
+  color: #7b1824;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.act-cue-prompt {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #1b1719;
+  line-height: 1.45;
+}
+
+/* 终幕复盘：换位核心收获高亮与线性演出回放路径 */
+.perspective-takeaway {
+  margin: 16px 0 6px;
+  padding: 16px 18px;
+  border: 1.5px solid #d3af6b;
+  border-radius: 12px;
+  background: #fbf4e4;
+}
+
+.perspective-takeaway-label {
+  margin: 0 0 8px;
+  color: #7b1824;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.perspective-takeaway-body {
+  margin: 0;
+  color: #1a1517;
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.75;
+}
+
+.replay-journey {
+  gap: 0;
+}
+
+.replay-journey-item {
+  list-style: none;
+}
+
+.replay-connector {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 0;
+}
+
+.replay-connector-svg {
+  flex: none;
+  display: block;
+}
+
+.replay-connector-label {
+  color: #7c5816;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* 候场等待区：简洁暖色排练提示 */
+.waiting-rehearsal-box {
+  padding: 18px 16px;
+}
+
 .waiting-status-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px 12px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .waiting-status-badge {
@@ -514,52 +746,21 @@ body.theater-mode {
   font-variant-numeric: tabular-nums;
 }
 
+.waiting-rehearsal-title {
+  margin: 2px 0 8px;
+  color: #6c1923;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+}
+
 .waiting-lead {
   margin: 0;
   color: var(--ink);
   font-size: 15px;
   font-weight: 600;
   line-height: 1.65;
-}
-
-.waiting-phase-row {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid #e7d9bd;
-}
-
-.waiting-step-dots {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transform: translateY(-1px);
-}
-
-.waiting-step-dot {
-  width: 6px;
-  height: 6px;
-  transform: rotate(45deg);
-  background: #d8c7a7;
-  transition: background-color 0.25s ease;
-}
-
-.waiting-step-dot.is-active {
-  background: #c59b49;
-}
-
-.waiting-step-dot.is-current {
-  background: #841d29;
-}
-
-.waiting-phase-text {
-  margin: 0;
-  color: #3b3831;
-  font-size: 14px;
-  line-height: 1.55;
 }
 
 .waiting-overtime {
@@ -577,28 +778,28 @@ body.theater-mode {
   display: none;
 }
 
-.waiting-notes {
-  margin-top: 12px;
+.waiting-lock-note {
+  margin: 12px 0 0;
   padding-top: 10px;
   border-top: 1px solid #e7d9bd;
-}
-
-.waiting-reassure {
-  margin: 0 0 6px;
-  color: #3b3831;
-  font-size: 13px;
-  line-height: 1.6;
-}
-
-.waiting-lock-note {
-  margin: 0;
   font-size: 12px;
   line-height: 1.55;
 }
 
-.waiting-lock-note code {
-  font-size: 12px;
-  word-break: break-all;
+@media (max-width: 400px) {
+  .landing-title,
+  .topic-title,
+  .role-cast-name {
+    font-size: 22px;
+  }
+
+  .waiting-rehearsal-title {
+    font-size: 20px;
+  }
+
+  .theater-mode .topic-spotlight-card {
+    padding: 20px 16px;
+  }
 }
 
 @keyframes theaterThinkingBreath {

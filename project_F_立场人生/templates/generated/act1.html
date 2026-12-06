@@ -6,9 +6,12 @@
 {% include "generated/_preview_banner.html" %}
 {{ render_proscenium(theater, stage_tag="ACT I", label="第一幕 · 幕启入戏") }}
 
-<section class="card">
-  <span class="tag tag-ai">体验立场：{{ view.role.target_stance_label }}</span>
-  <h1>{{ view.role.label }}</h1>
+<section class="card role-cast-card">
+  <div class="role-cast-banner">
+    <p class="role-cast-kicker">本场演出，你要扮演的是：</p>
+    <h1 class="role-cast-name">{{ view.role.label }}</h1>
+    <span class="tag tag-ai">体验立场：{{ view.role.target_stance_label }}</span>
+  </div>
   <p class="lede"><strong>角色顾虑：</strong>{{ view.role.perspective }}</p>
 
   {% if view.role.is_composite %}
@@ -30,7 +33,10 @@
   {{ render_claims(view.act1.claims, title="当前节点已知信息与设定", show_source_links=false) }}
 
   <form class="choice-form" method="post" action="{{ url_for('generated.act1_choose', req_id=view.request_id) }}">
-    <p class="hint">请选择你在第一幕当下的行动（后续第二幕将承接这次选择带来的变化）：</p>
+    <div class="act-decision-cue">
+      <span class="act-cue-tag">第一幕 · 轮到你上场</span>
+      <p class="act-cue-prompt">此刻由你来演，第一幕你会怎么选？</p>
+    </div>
     {% for opt in view.act1.options %}
       <button
         type="submit"
@@ -39,7 +45,7 @@
         value="{{ opt.id }}"
         data-transition-slot="enter_act2"
       >
-        <span class="choice-step-label">第一幕行动 {{ loop.index }}</span>
+        <span class="choice-step-label">行动 {{ loop.index }}</span>
         {{ opt.label }}
       </button>
     {% endfor %}

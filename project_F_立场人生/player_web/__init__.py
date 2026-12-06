@@ -4,6 +4,7 @@ from player_web.blueprint import (
     PlayerBackend,
     PreviewSubmission,
     StaticPreviewBackend,
+    build_theater_context,
     create_generated_blueprint,
 )
 from player_web.preview_samples import (
@@ -45,6 +46,7 @@ __all__ = [
     "build_preview_gap_payload",
     "build_preview_gap_sources",
     "build_preview_ready_payload",
+    "build_theater_context",
     "build_waiting_view",
     "create_generated_blueprint",
     "get_preview_input_for_stance",

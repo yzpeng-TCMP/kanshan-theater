@@ -23,7 +23,7 @@
   </div>
 
   <div
-    class="waiting-box"
+    class="waiting-box waiting-rehearsal-box"
     role="status"
     aria-live="polite"
     data-waiting-monitor
@@ -36,36 +36,23 @@
     <div class="waiting-status-head">
       <span class="waiting-status-badge">
         <span class="thinking-dot" aria-hidden="true"></span>
-        <span>AI Thinking · 正在思考并编排剧本</span>
+        <span>AI 正在生成后续剧目</span>
       </span>
-      <span class="waiting-elapsed" data-waiting-elapsed>已思考 00 秒 / 预计约 30 秒</span>
+      <span class="waiting-elapsed" data-waiting-elapsed>已候场 00 秒 · 预计约 30 秒</span>
     </div>
 
-    <p class="waiting-lead">
-      AI 正在对照知乎原文思考并校对另一方的两幕与 4 条路径，大约需要 20～35 秒（约半分钟），请稍候勿关页面。
+    <p class="waiting-rehearsal-title" data-waiting-headline>演员排练中，请稍等……</p>
+    <p class="waiting-lead" data-waiting-phase>
+      AI 正在根据你的选择生成后续剧目，大约需要半分钟，马上开演。
     </p>
-
-    <div class="waiting-phase-row">
-      <span class="waiting-step-dots" aria-hidden="true">
-        <span class="waiting-step-dot is-active is-current" data-waiting-step="0"></span>
-        <span class="waiting-step-dot" data-waiting-step="1"></span>
-        <span class="waiting-step-dot" data-waiting-step="2"></span>
-      </span>
-      <p class="waiting-phase-text" data-waiting-phase>正在梳理知乎当事人的处境与时间线…</p>
-    </div>
 
     <p class="waiting-overtime" data-waiting-overtime hidden>
-      本次推演较复杂，仍在正常处理中，也可点击下方按钮手动刷新进度。
+      本场排练稍久，仍在正常准备中，也可点击下方按钮手动刷新。
     </p>
 
-    <div class="waiting-notes">
-      <p class="waiting-reassure">
-        开局一次性生成并固定全部两幕，进入第一幕后，后续切幕与结局将瞬间切换，无需再次等待。
-      </p>
-      <p class="hint waiting-lock-note">
-        本次请求已锁定（编号 <code>{{ view.request_id }}</code>）。刷新本页或重复点击不会发起第二次生成。
-      </p>
-    </div>
+    <p class="hint waiting-lock-note">
+      请勿关闭页面，开演后后续幕次将直接切换，刷新也不会重复生成。
+    </p>
   </div>
 
   <div class="cta-stack">

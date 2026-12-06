@@ -67,6 +67,9 @@ def test_static_css_and_ballot_page_render_cleanly():
     }
     home_html = client.get("/").get_data(as_text=True)
     assert "进入小剧场开始体验" in home_html
+    assert "theater-cta-btn" in home_html
+    assert "cover_capsule.png" in home_html
+    assert "分歧总是存在的，但人们从未放弃过互相理解的尝试" in home_html
 
     css_resp = client.get("/static/generated/generated.css")
     assert css_resp.status_code == 200
@@ -77,8 +80,11 @@ def test_static_css_and_ballot_page_render_cleanly():
     assert ballot_resp.status_code == 200
     html = ballot_resp.get_data(as_text=True)
     assert "测试样例预览（未实时调用模型）" in html
+    assert "本场演出讨论的问题是：" in html
     assert "18.8万的彩礼真的很过分吗？" in html
     assert "https://www.zhihu.com/question/1905619148186317842" in html
+    assert "你的选择是？" in html
+    assert "由你亲手落下的第一票" in html
     assert "婚前先给足" in html
     assert "先重新谈金额和安排" in html
     assert "我这样选，是因为……" in html
@@ -107,14 +113,14 @@ def test_blank_reason_submission_and_invalid_vote_handling():
     assert "查看已准备好的演练结果" in wait_html
     assert "你未填写具体理由" in wait_html
     assert f"/play/api/status/{req_id}" in wait_html
-    assert "AI Thinking · 正在思考并编排剧本" in wait_html
-    assert "20～35 秒（约半分钟）" in wait_html
-    assert "后续切幕与结局将瞬间切换，无需再次等待" in wait_html
-    assert "本次请求已锁定" in wait_html
+    assert "AI 正在生成后续剧目" in wait_html
+    assert "演员排练中，请稍等……" in wait_html
+    assert "AI 正在根据你的选择生成后续剧目" in wait_html
+    assert "请勿关闭页面，开演后后续幕次将直接切换，刷新也不会重复生成" in wait_html
     assert 'data-is-preview="1"' in wait_html
-    assert "已思考 00 秒 / 预计约 30 秒" in wait_html
-    assert "正在梳理知乎当事人的处境与时间线…" in wait_html
-    assert "本次推演较复杂，仍在正常处理中" in wait_html
+    assert "已候场 00 秒 · 预计约 30 秒" in wait_html
+    assert "本场排练稍久，仍在正常准备中" in wait_html
+    assert "两幕与 4 条路径" not in wait_html
 
     status_json = client.get(f"/play/api/status/{req_id}").get_json()
     assert status_json["ok"] is True
@@ -221,10 +227,13 @@ def test_act1_and_act2_branch_divergence_composite_role_and_no_spoilers():
     )
     req_id = _extract_req_id_from_location(vote_resp.headers["Location"])
 
-    # 第一幕：综合角色提示、自述/推演/设定标注，且不提前剧透第二幕结果
+    # 第一幕：明确扮演角色提示、玩家行动口吻、自述/推演/设定标注，且不提前剧透第二幕结果
     act1_resp = client.get(f"/play/game/{req_id}/act1")
     assert act1_resp.status_code == 200
     act1_html = act1_resp.get_data(as_text=True)
+    assert "本场演出，你要扮演的是：" in act1_html
+    assert "此刻由你来演，第一幕你会怎么选？" in act1_html
+    assert "后续第二幕将承接这次选择带来的变化" not in act1_html
     assert "综合角色" in act1_html
     assert "本角色综合三位女方当事人的公开自述编排" in act1_html
     assert "当事人自述" in act1_html
@@ -248,6 +257,7 @@ def test_act1_and_act2_branch_divergence_composite_role_and_no_spoilers():
     )
     assert choose_b1.status_code == 303
     act2_b1_html = client.get(choose_b1.headers["Location"]).get_data(as_text=True)
+    assert "来到第二幕，那么接下来，你要怎么做？" in act2_b1_html
     assert "打乱了原定的结婚时间表" in act2_b1_html
     assert "第二次见面你再次说明彩礼会退还男方父母" in act2_b1_html
     assert "opt2_clarify_hold" in act2_b1_html
@@ -304,7 +314,13 @@ def test_act1_and_act2_branch_divergence_composite_role_and_no_spoilers():
         assert expected_phrase in end_html
         assert custom_reason in end_html
         assert "婚前先给足" in end_html
-        assert "以下情况在现有材料中没有交代" in end_html
+        assert "一些未交代的幕后情况" in end_html
+        assert "保留为未知" not in end_html
+        assert "perspective-takeaway" in end_html
+        assert "演出回放" in end_html
+        assert "replay-connector" in end_html
+        assert "本路径用到的关键顾虑、自述与推演" in end_html
+        assert "知乎原文出处（本路径逐条回查）" in end_html
         assert expected_url in end_html
         assert "打开原回答 / 原文链接" in end_html
 
