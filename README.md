@@ -10,7 +10,7 @@
 
 | 入口 | 说明 |
 | --- | --- |
-| **在线体验（Demo）** | <https://kanshan-ghfikrvy.sealosbja.site>（免登录、零安装，支持手机 4G/5G 与桌面浏览器直开） |
+| **在线体验** | <https://kanshan-ghfikrvy.sealosbja.site>（免登录、零安装，支持手机 4G/5G 与桌面浏览器直开） |
 | **产品说明计划书** | [产品说明计划书.md](产品说明计划书.md)（可直接复制至 S3 提报页，涵盖创作思路、社区场景价值、技术方案与实测数据） |
 | **本地运行与部署指南** | [src/README.md](src/README.md)（本地启动、无密钥预览、70 项离线测试、GHCR 云端构建与 Sealos 国内区部署） |
 | **实测验收记录** | [src/docs/验收记录.md](src/docs/验收记录.md)（DeepSeek 三档真模型联调数据、全 6 页移动端/桌面端走查、70/70 自动化测试） |
