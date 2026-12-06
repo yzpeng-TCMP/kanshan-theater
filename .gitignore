@@ -1,0 +1,5 @@
+# macOS
+.DS_Store
+
+# 本地封面设计稿与未上线原始素材（大文件不进 git）
+cover_art_design/

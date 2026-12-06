@@ -5,7 +5,7 @@ on:
     branches:
       - main
     paths:
-      - "project_F_立场人生/**"
+      - "src/**"
       - ".github/workflows/build-standpoint-image.yml"
   workflow_dispatch:
 
@@ -43,8 +43,8 @@ jobs:
       - name: Build and push linux/amd64 image to GHCR
         uses: docker/build-push-action@v6
         with:
-          context: project_F_立场人生
-          file: project_F_立场人生/Dockerfile
+          context: src
+          file: src/Dockerfile
           platforms: linux/amd64
           push: true
           tags: |

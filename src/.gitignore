@@ -1,0 +1,26 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+instance/
+*.egg-info/
+
+# 本地配置与密钥（绝不提交）
+.env
+.env.*
+!.env.example
+
+# 日志与临时文件
+*.log
+*.tmp
+.DS_Store
+
+# 演示产物（大文件不进 git）
+docs/录像/
+docs/screenshots/
+
+# 本地 agent skills 与锁文件（不进 git）
+.agents/
+skills-lock.json
