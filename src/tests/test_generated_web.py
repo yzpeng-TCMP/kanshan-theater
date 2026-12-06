@@ -19,7 +19,7 @@ from player_web.preview_samples import (
     build_preview_ready_payload,
     get_preview_input_for_stance,
 )
-from player_web.view_models import build_act1_view, build_act2_view
+from player_web.view_models import build_act1_view, build_act2_view, build_ending_view
 
 
 def _extract_req_id_from_location(location: str) -> str:
@@ -238,18 +238,41 @@ def test_act1_and_act2_branch_divergence_composite_role_and_no_spoilers():
     assert "本角色综合三位女方当事人的公开自述编排" in act1_html
     assert "当事人自述" in act1_html
     assert "演练设定" in act1_html
+    # 依据去重折叠，不重复渲染同一条主张文本两次
+    assert "data-claims-disclosure" in act1_html
+    assert act1_html.count("女方家曾提出 58.8 万元彩礼") == 1
     assert "opt1_clarify" in act1_html
     assert "opt1_defer" in act1_html
+    # 顺序：我是谁 -> 眼下发生了什么 -> 我怎么选
+    assert act1_html.index("本场演出，你要扮演的是：") < act1_html.index("此刻面对的处境")
+    assert act1_html.index("此刻面对的处境") < act1_html.index("此刻由你来演，第一幕你会怎么选？")
     assert "你保住了不在模糊状态下仓促签约或借债成婚的底线" not in act1_html
     assert "婚期如期推进" not in act1_html
 
-    # 校验视图模型本身也不含第二幕或结局字段
+    # 校验视图模型本身也不含第二幕或结局字段，且合并去重正确
     ready_payload = build_preview_ready_payload(stance_id="pay_first")
     q = get_preview_input_for_stance("pay_first")["question"]
     v = {"stance_id": "pay_first", "reason": custom_reason}
     act1_vm = build_act1_view(q, v, ready_payload, request_id=req_id)
     assert "change" not in act1_vm["act1"]["options"][0]
     assert "act2" not in act1_vm["act1"]["options"][0]
+    assert [c["id"] for c in act1_vm["act1"]["merged_claims"]] == [
+        "c_f1",
+        "c_f2",
+        "c_f3",
+        "c_f6",
+    ]
+    assert [k["kind"] for k in act1_vm["act1"]["claim_kinds"]] == ["reported", "setting"]
+
+    # 多来源终幕按实际引用匹配最相关知乎原文
+    end_vm_hold = build_ending_view(
+        q, v, ready_payload, "opt1_clarify", "opt2_clarify_hold", request_id=req_id
+    )
+    end_vm_stretch = build_ending_view(
+        q, v, ready_payload, "opt1_defer", "opt2_defer_stretch", request_id=req_id
+    )
+    assert end_vm_hold is not None and end_vm_hold["featured_source"]["id"] == "e2"
+    assert end_vm_stretch is not None and end_vm_stretch["featured_source"]["id"] == "e4"
 
     # 走第一条分支：opt1_clarify -> change -> act2 -> 结局1 & 结局2
     choose_b1 = client.post(
@@ -317,6 +340,9 @@ def test_act1_and_act2_branch_divergence_composite_role_and_no_spoilers():
         assert "一些未交代的幕后情况" in end_html
         assert "保留为未知" not in end_html
         assert "perspective-takeaway" in end_html
+        assert "data-featured-source" in end_html
+        assert "支持这一顾虑的知乎原文" in end_html
+        assert end_html.index("data-featured-source") < end_html.index("演出回放")
         assert "演出回放" in end_html
         assert "replay-connector" in end_html
         assert "本路径用到的关键顾虑、自述与推演" in end_html

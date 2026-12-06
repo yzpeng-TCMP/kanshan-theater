@@ -97,6 +97,109 @@ def _annotate_claims(
     return annotated
 
 
+def _merge_dedup_claims(
+    stage_groups: Sequence[tuple[str, Sequence[str]]],
+    claims_by_id: Mapping[str, Mapping[str, Any]],
+    sources_by_id: Mapping[str, Mapping[str, Any]],
+    *,
+    include_source_links: bool,
+) -> List[Dict[str, Any]]:
+    """按阶段顺序去重合并主张，保留所属阶段列表避免页面重复展开。"""
+    merged: List[Dict[str, Any]] = []
+    seen: set[str] = set()
+    stages_map: Dict[str, List[str]] = {}
+    for stage_label, cids in stage_groups:
+        for cid in cids:
+            stages_map.setdefault(cid, [])
+            if stage_label not in stages_map[cid]:
+                stages_map[cid].append(stage_label)
+            if cid in seen:
+                continue
+            seen.add(cid)
+            annotated = _annotate_claims(
+                [cid],
+                claims_by_id,
+                sources_by_id,
+                include_source_links=include_source_links,
+            )
+            if annotated:
+                merged.append(annotated[0])
+    for item in merged:
+        item["stages"] = stages_map.get(item["id"], [])
+    return merged
+
+
+def _summarize_claim_kinds(claims: Sequence[Mapping[str, Any]]) -> List[Dict[str, Any]]:
+    """按固定顺序汇总本组去重主张涉及的类型标签（自述 / 推演 / 演练设定）。"""
+    counts: Dict[str, int] = {}
+    for claim in claims:
+        kind = str(claim.get("kind") or "")
+        if kind:
+            counts[kind] = counts.get(kind, 0) + 1
+    ordered_kinds = ("reported", "inferred", "setting")
+    summary: List[Dict[str, Any]] = []
+    for kind in ordered_kinds:
+        if kind in counts:
+            summary.append(
+                {
+                    "kind": kind,
+                    "kind_label": CLAIM_KIND_LABELS.get(kind, kind),
+                    "count": counts[kind],
+                }
+            )
+    for kind, count in counts.items():
+        if kind not in ordered_kinds:
+            summary.append(
+                {
+                    "kind": kind,
+                    "kind_label": CLAIM_KIND_LABELS.get(kind, kind),
+                    "count": count,
+                }
+            )
+    return summary
+
+
+def _select_featured_source(
+    path_sources: Sequence[Mapping[str, Any]],
+    role_claim_ids: Sequence[str],
+    ending_claim_ids: Sequence[str],
+    claims_by_id: Mapping[str, Mapping[str, Any]],
+) -> Optional[Dict[str, Any]]:
+    """为终幕核心顾虑挑选本路径最相关的一条知乎原回答（多来源路径按实际引用匹配）。"""
+    if not path_sources:
+        return None
+    if len(path_sources) == 1:
+        return dict(path_sources[0])
+
+    def _stage_scores(cids: Sequence[str]) -> Dict[str, int]:
+        scores: Dict[str, int] = {}
+        for cid in cids:
+            claim = claims_by_id.get(cid)
+            if not claim:
+                continue
+            weight = 2 if claim.get("kind") == "reported" else 1
+            for eid in claim.get("evidence_ids", ()):
+                scores[eid] = scores.get(eid, 0) + weight
+        return scores
+
+    role_scores = _stage_scores(role_claim_ids)
+    ending_scores = _stage_scores(ending_claim_ids)
+
+    best_idx = 0
+    best_key = (-1, -1, -1, -1, -1, 0)
+    for idx, src in enumerate(path_sources):
+        sid = str(src["id"])
+        is_strong = 1 if src.get("kind") in ("original_excerpt", "checked_paraphrase") else 0
+        r_score = role_scores.get(sid, 0)
+        e_score = ending_scores.get(sid, 0)
+        total_hits = len(src.get("used_for") or ())
+        rank_key = (is_strong, r_score + e_score, e_score, r_score, total_hits, -idx)
+        if rank_key > best_key:
+            best_key = rank_key
+            best_idx = idx
+    return dict(path_sources[best_idx])
+
+
 def _base_view(
     *,
     title: str,
@@ -215,6 +318,14 @@ def build_act1_view(
     sources_by_id = {s["id"]: s for s in ready_payload["sources"]}
     stances = _stance_label_map(question)
 
+    merged_act1_claims = _merge_dedup_claims(
+        [("角色顾虑", role["claim_ids"]), ("当前处境", act1["claim_ids"])],
+        claims_by_id,
+        sources_by_id,
+        include_source_links=False,
+    )
+    act1_claim_kinds = _summarize_claim_kinds(merged_act1_claims)
+
     view = _base_view(
         title="第一幕 · 当下的抉择",
         is_preview=is_preview,
@@ -261,6 +372,8 @@ def build_act1_view(
                     sources_by_id,
                     include_source_links=False,
                 ),
+                "merged_claims": merged_act1_claims,
+                "claim_kinds": act1_claim_kinds,
                 "options": [
                     {"id": opt["id"], "label": opt["label"]}
                     for opt in act1["options"]
@@ -296,6 +409,14 @@ def build_act2_view(
     stances = _stance_label_map(question)
     change = chosen_opt1["change"]
     act2 = chosen_opt1["act2"]
+
+    merged_act2_claims = _merge_dedup_claims(
+        [("第一步行动后变化", change["claim_ids"]), ("第二幕处境与约束", act2["claim_ids"])],
+        claims_by_id,
+        sources_by_id,
+        include_source_links=False,
+    )
+    act2_claim_kinds = _summarize_claim_kinds(merged_act2_claims)
 
     view = _base_view(
         title="第二幕 · 变化后的权衡",
@@ -345,6 +466,8 @@ def build_act2_view(
                     sources_by_id,
                     include_source_links=False,
                 ),
+                "merged_claims": merged_act2_claims,
+                "claim_kinds": act2_claim_kinds,
                 "options": [
                     {"id": opt["id"], "label": opt["label"]}
                     for opt in act2["options"]
@@ -458,6 +581,13 @@ def build_ending_view(
             }
         )
 
+    featured_source = _select_featured_source(
+        path_sources,
+        role["claim_ids"],
+        ending["claim_ids"],
+        claims_by_id,
+    )
+
     view = _base_view(
         title="结局与复盘 · 回到原问题",
         is_preview=is_preview,
@@ -499,6 +629,7 @@ def build_ending_view(
                 "result": ending["result"],
                 "still_unknown": list(ending.get("still_unknown", ())),
             },
+            "featured_source": featured_source,
             "path_claims": path_claims,
             "path_sources": path_sources,
         }

@@ -790,7 +790,7 @@ body.theater-mode {
   .landing-title,
   .topic-title,
   .role-cast-name {
-    font-size: 22px;
+    font-size: 21px;
   }
 
   .waiting-rehearsal-title {
@@ -799,6 +799,23 @@ body.theater-mode {
 
   .theater-mode .topic-spotlight-card {
     padding: 20px 16px;
+  }
+
+  .role-cast-banner {
+    margin: 0 0 10px;
+    padding: 10px 12px;
+  }
+
+  .role-cast-name {
+    margin: 0 0 6px;
+  }
+
+  .act-decision-cue {
+    padding: 10px 12px;
+  }
+
+  .act-cue-prompt {
+    font-size: 16px;
   }
 }
 

@@ -1,5 +1,5 @@
 {% extends "generated/_stage_base.html" %}
-{% from "generated/_claims_list.html" import render_claims %}
+{% from "generated/_claims_list.html" import render_claims_disclosure %}
 {% from "generated/_theater_proscenium.html" import render_proscenium, render_stage_divider %}
 
 {% block content %}
@@ -10,8 +10,6 @@
   <p class="hint">你刚才在第一幕选择了：<strong>{{ view.chosen_opt1.label }}</strong></p>
   <h2>第一步行动留下的变化</h2>
   <p>{{ view.change.description }}</p>
-
-  {{ render_claims(view.change.claims, title="这一变化的依据标注", show_source_links=false) }}
 </section>
 
 {{ render_stage_divider(theater) }}
@@ -26,7 +24,12 @@
     <p>{{ view.act2.constraint }}</p>
   </div>
 
-  {{ render_claims(view.act2.claims, title="第二幕处境与约束标注", show_source_links=false) }}
+  {{ render_claims_disclosure(
+    view.act2.merged_claims,
+    view.act2.claim_kinds,
+    title="展开查看第二幕依据与约束标注",
+    show_source_links=false
+  ) }}
 
   <form class="choice-form" method="post" action="{{ url_for('generated.act2_choose', req_id=view.request_id) }}">
     <input type="hidden" name="opt1" value="{{ view.chosen_opt1.id }}">

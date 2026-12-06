@@ -1,18 +1,19 @@
 {% extends "generated/_stage_base.html" %}
-{% from "generated/_claims_list.html" import render_claims %}
-{% from "generated/_theater_proscenium.html" import render_proscenium, render_stage_divider %}
+{% from "generated/_claims_list.html" import render_claims_disclosure %}
+{% from "generated/_theater_proscenium.html" import render_proscenium %}
 
 {% block content %}
 {% include "generated/_preview_banner.html" %}
 {{ render_proscenium(theater, stage_tag="ACT I", label="第一幕 · 幕启入戏") }}
 
-<section class="card role-cast-card">
+<section class="card role-cast-card act1-stage-card">
   <div class="role-cast-banner">
     <p class="role-cast-kicker">本场演出，你要扮演的是：</p>
     <h1 class="role-cast-name">{{ view.role.label }}</h1>
     <span class="tag tag-ai">体验立场：{{ view.role.target_stance_label }}</span>
   </div>
-  <p class="lede"><strong>角色顾虑：</strong>{{ view.role.perspective }}</p>
+
+  <p class="lede act-role-perspective"><strong>角色顾虑：</strong>{{ view.role.perspective }}</p>
 
   {% if view.role.is_composite %}
     <div class="composite-box" role="note" aria-label="综合角色提示">
@@ -21,16 +22,17 @@
     </div>
   {% endif %}
 
-  {{ render_claims(view.role.claims, title="角色顾虑依据标注", show_source_links=false) }}
-</section>
+  <div class="act-scene-block">
+    <h2>此刻面对的处境</h2>
+    <p class="act-situation-text">{{ view.act1.situation }}</p>
 
-{{ render_stage_divider(theater) }}
-
-<section class="card">
-  <h2>此刻面对的处境</h2>
-  <p>{{ view.act1.situation }}</p>
-
-  {{ render_claims(view.act1.claims, title="当前节点已知信息与设定", show_source_links=false) }}
+    {{ render_claims_disclosure(
+      view.act1.merged_claims,
+      view.act1.claim_kinds,
+      title="展开查看本幕依据",
+      show_source_links=false
+    ) }}
+  </div>
 
   <form class="choice-form" method="post" action="{{ url_for('generated.act1_choose', req_id=view.request_id) }}">
     <div class="act-decision-cue">

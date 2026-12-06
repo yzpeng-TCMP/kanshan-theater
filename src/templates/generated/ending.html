@@ -65,6 +65,31 @@
     </p>
     <p class="perspective-takeaway-body">{{ view.role.perspective }}</p>
   </div>
+  {% if view.featured_source %}
+    <div class="featured-source-card" data-featured-source>
+      <div class="featured-source-head">
+        <span class="featured-source-kicker">支持这一顾虑的知乎原文</span>
+        <span class="tag">{{ view.featured_source.kind_label }}</span>
+      </div>
+      <p class="featured-source-author">{{ view.featured_source.attribution }}</p>
+      <p class="featured-source-excerpt">{{ view.featured_source.text }}</p>
+      <div class="featured-source-actions">
+        <a
+          class="source-link featured-source-link"
+          href="{{ view.featured_source.url }}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          打开知乎原文：{{ view.featured_source.attribution }} →
+        </a>
+        {% if view.path_sources | length > 1 %}
+          <a class="featured-source-more" href="#path-sources">
+            查看本路径全部 {{ view.path_sources | length }} 条出处 ↓
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
   {% if view.role.is_composite %}
     <div class="composite-box">
       <span class="tag tag-ai">综合角色出处说明</span>
@@ -115,7 +140,7 @@
 
 {{ render_stage_divider(theater) }}
 
-<section class="card">
+<section class="card" id="path-sources">
   <h2>知乎原文出处（本路径逐条回查）</h2>
   {% for src in view.path_sources %}
     <article class="source-item" id="source-{{ src.id }}">
