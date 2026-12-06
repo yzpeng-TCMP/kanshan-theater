@@ -6,7 +6,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PORT=8000 \
     DB_PATH=/app/instance/standpoint.db \
-    ZHIHU_CLI_BIN=/usr/local/bin/zhihu-cli
+    ZHIHU_CLI_BIN=/usr/local/bin/zhihu-cli \
+    PREWARM_SEEDS_DIR=/app/sources/seeds
 
 WORKDIR /app
 

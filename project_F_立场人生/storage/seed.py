@@ -50,6 +50,10 @@ def load_seeds_from_dir(
 ) -> List[str]:
     """扫描目录内 *.json 文件，将通过 schema + 领域校验的 ready 成品批量导入 SQLite。"""
     directory = Path(seeds_dir)
+    if not directory.is_dir() and not directory.is_absolute():
+        alt = Path(__file__).resolve().parent.parent / directory
+        if alt.is_dir():
+            directory = alt
     if not directory.is_dir():
         return []
     imported: List[str] = []

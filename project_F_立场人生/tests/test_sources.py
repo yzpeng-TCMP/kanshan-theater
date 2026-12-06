@@ -33,6 +33,7 @@ from sources.zhihu_cli import (
     ZhihuCLIAdapter,
     normalize_zhihu_question_url,
     parse_answers_payload,
+    parse_search_payload,
     resolve_zhihu_cli_command,
 )
 from storage.repository import SQLiteRepository
@@ -345,3 +346,263 @@ def test_source_service_caches_online_snapshot_in_sqlite(tmp_path: Path):
     # 检查未泄漏环境变量或修改首演快照
     assert get_curated_debut_snapshot().material_version == CURATED_DEBUT_VERSION
     assert os.path.exists(repo.db_path)
+
+
+def test_parse_search_payload_and_adapter_search_zhihu():
+    calls: List[List[str]] = []
+
+    def _fake_runner(cmd: List[str], **kwargs: Any) -> subprocess.CompletedProcess:
+        calls.append(list(cmd))
+        payload = {
+            "Code": 0,
+            "Data": {
+                "HasMore": False,
+                "Items": [
+                    {
+                        "Title": "如何看待<em>周末加班</em>全算调休？",
+                        "ContentType": "answer",
+                        "ContentID": "ans_9001",
+                        "ContentText": "<em>项目旺季</em>加班换的调休经常批不下来 &amp; 年底作废。",
+                        "Url": "https://www.zhihu.com/question/660011/answer/ans_9001?utm_psn=abc",
+                        "AuthorName": "一线开发小周",
+                        "VoteUpCount": 128,
+                        "CommentCount": 14,
+                    }
+                ],
+            },
+        }
+        return _completed(stdout=json.dumps(payload, ensure_ascii=False))
+
+    adapter = ZhihuCLIAdapter(cli_cmd=["zhihu-cli"], runner=_fake_runner)
+    items = adapter.search_zhihu("周末加班全算调休", count=25)
+    assert len(calls) == 1
+    assert calls[0] == [
+        "zhihu-cli",
+        "search",
+        "zhihu",
+        "--query",
+        "周末加班全算调休",
+        "--count",
+        "10",
+    ]
+    assert len(items) == 1
+    assert items[0]["title"] == "如何看待周末加班全算调休？"
+    assert items[0]["author_name"] == "一线开发小周"
+    assert items[0]["text"] == "项目旺季加班换的调休经常批不下来 & 年底作废。"
+    assert items[0]["kind"] == "original_excerpt"
+    assert items[0]["question_id"] == "660011"
+    assert items[0]["answer_token"] == "ans_9001"
+    assert items[0]["vote_up_count"] == 128
+
+    # 空查询不触发 CLI
+    assert adapter.search_zhihu("   ") == []
+    assert len(calls) == 1
+    # parse_search_payload 空 Items 安全返回空列表
+    assert parse_search_payload({"Code": 0, "Data": {"Items": []}}) == []
+
+
+def test_load_question_url_real_protocol_summary_only_triggers_single_search_fallback(
+    tmp_path: Path,
+):
+    repo = SQLiteRepository(tmp_path / "fallback.db")
+    calls: List[List[str]] = []
+
+    def _real_protocol_runner(cmd: List[str], **kwargs: Any) -> subprocess.CompletedProcess:
+        calls.append(list(cmd))
+        if cmd[1:3] == ["question", "answers"]:
+            # 真实 question answers 协议：只有 ContentType/ContentToken/Url/Summary，无 Title/AuthorName/ContentText
+            payload = {
+                "Code": 0,
+                "Data": {
+                    "Items": [
+                        {
+                            "ContentType": "answer",
+                            "ContentToken": "208321",
+                            "Url": "https://www.zhihu.com/question/660022/answer/208321",
+                            "Summary": "我们团队旺季连续三周周末加班，系统里只记成调休却总批不下来。",
+                        },
+                        {
+                            "ContentType": "answer",
+                            "ContentToken": "208322",
+                            "Url": "https://www.zhihu.com/question/660022/answer/208322",
+                            "Summary": "从部门预算角度看，统一算调休可以控制当月人工成本。",
+                        },
+                    ],
+                    "Paging": {"IsEnd": True, "Totals": 2},
+                },
+            }
+            return _completed(stdout=json.dumps(payload, ensure_ascii=False))
+
+        assert cmd[1:3] == ["search", "zhihu"]
+        payload = {
+            "Code": 0,
+            "Data": {
+                "HasMore": False,
+                "Items": [
+                    {
+                        "Title": "公司把<em>周末加班</em>全算调休合理吗？",
+                        "ContentType": "answer",
+                        "ContentID": "208321",
+                        "ContentText": "<em>我们团队旺季</em>连续三周周末加班，调休排不出来年底还清零。",
+                        "Url": "https://www.zhihu.com/question/660022/answer/208321?utm_psn=track1",
+                        "AuthorName": "一线开发小周",
+                        "VoteUpCount": 310,
+                        "CommentCount": 22,
+                    },
+                    {
+                        "Title": "公司把周末加班全算调休合理吗？",
+                        "ContentType": "answer",
+                        "ContentID": "208323",
+                        "ContentText": "如果部门确实人手紧，不如约定满三个月未休自动折算加班费。",
+                        "Url": "https://www.zhihu.com/question/660022/answer/208323?utm_psn=track2",
+                        "AuthorName": "人力老林",
+                        "VoteUpCount": 95,
+                        "CommentCount": 8,
+                    },
+                ],
+            },
+        }
+        return _completed(stdout=json.dumps(payload, ensure_ascii=False))
+
+    service = SourceService(
+        store=repo,
+        zhihu_adapter=ZhihuCLIAdapter(cli_cmd=["zhihu-cli"], runner=_real_protocol_runner),
+    )
+
+    # 未填标题时：先调 1 次 question answers，再最多补调 1 次 search zhihu（查询词为首条摘要前 30 字）
+    snap = service.load_question_url("https://www.zhihu.com/question/660022")
+    assert len(calls) == 2
+    assert calls[0][1:3] == ["question", "answers"]
+    assert calls[1][1:3] == ["search", "zhihu"]
+    query_val = calls[1][calls[1].index("--query") + 1]
+    assert len(query_val) <= 30
+    assert "我们团队旺季连续三周周末加班" in query_val
+
+    assert snap.question["title"] == "公司把周末加班全算调休合理吗？"
+    excerpts = [e for e in snap.evidence if e["kind"] == "original_excerpt"]
+    summaries = [e for e in snap.evidence if e["kind"] == "search_summary"]
+    assert len(excerpts) == 2
+    assert len(summaries) == 1  # answer 208321 已按 token 去重升级为 original_excerpt，208322 保留为摘要
+    assert excerpts[0]["id"] == "e1"
+    assert excerpts[0]["attribution"] == "一线开发小周"
+    assert "208321" in excerpts[0]["url"]
+    assert "<em>" not in excerpts[0]["text"]
+    assert summaries[0]["id"] == "e3"
+    assert "208322" in summaries[0]["url"]
+
+    # 再次加载命中 SQLite 缓存，0 次 CLI 调用
+    snap2 = service.load_question_url("https://www.zhihu.com/question/660022")
+    assert snap2.cache_hit is True
+    assert len(calls) == 2
+
+
+def test_load_question_url_uses_custom_title_and_keeps_summary_honestly_when_no_search_hits(
+    tmp_path: Path,
+):
+    repo = SQLiteRepository(tmp_path / "custom_title.db")
+    calls: List[List[str]] = []
+
+    def _runner(cmd: List[str], **kwargs: Any) -> subprocess.CompletedProcess:
+        calls.append(list(cmd))
+        if cmd[1:3] == ["question", "answers"]:
+            return _completed(
+                stdout=json.dumps(
+                    {
+                        "Code": 0,
+                        "Data": {
+                            "Items": [
+                                {
+                                    "ContentType": "answer",
+                                    "ContentToken": "sum_only_1",
+                                    "Url": "https://www.zhihu.com/question/660033/answer/sum_only_1",
+                                    "Summary": "只有摘要没有正文。",
+                                }
+                            ]
+                        },
+                    },
+                    ensure_ascii=False,
+                )
+            )
+        return _completed(stdout=json.dumps({"Code": 0, "Data": {"Items": []}}))
+
+    service = SourceService(
+        store=repo,
+        zhihu_adapter=ZhihuCLIAdapter(cli_cmd=["zhihu-cli"], runner=_runner),
+    )
+    snap = service.load_question_url(
+        "https://www.zhihu.com/question/660033",
+        custom_title="自定义问题标题用于精准检索",
+    )
+    assert len(calls) == 2
+    assert calls[1][calls[1].index("--query") + 1] == "自定义问题标题用于精准检索"
+    assert snap.question["title"] == "自定义问题标题用于精准检索"
+    assert len(snap.evidence) == 1
+    assert snap.evidence[0]["kind"] == "search_summary"  # 绝不编造 original_excerpt
+    assert "未获取到可用于编排的回答正文节选" in snap.question["background"]
+
+
+def test_load_question_url_search_fallback_degrades_on_rate_limit_and_raises_on_auth():
+    def _rate_limited_search(cmd: List[str], **kwargs: Any) -> subprocess.CompletedProcess:
+        if cmd[1:3] == ["question", "answers"]:
+            return _completed(
+                stdout=json.dumps(
+                    {
+                        "Code": 0,
+                        "Data": {
+                            "Items": [
+                                {
+                                    "ContentType": "answer",
+                                    "ContentToken": "rl_1",
+                                    "Url": "https://www.zhihu.com/question/660044/answer/rl_1",
+                                    "Summary": "一段较长的回答摘要用于测试降级逻辑。",
+                                }
+                            ]
+                        },
+                    },
+                    ensure_ascii=False,
+                )
+            )
+        return _completed(
+            stdout=json.dumps({"Code": 30001, "Msg": "rate limited"}),
+            returncode=4,
+        )
+
+    service_rl = SourceService(
+        zhihu_adapter=ZhihuCLIAdapter(cli_cmd=["zhihu-cli"], runner=_rate_limited_search)
+    )
+    snap = service_rl.load_question_url("https://www.zhihu.com/question/660044")
+    assert len(snap.evidence) == 1
+    assert snap.evidence[0]["kind"] == "search_summary"
+
+    def _auth_failed_search(cmd: List[str], **kwargs: Any) -> subprocess.CompletedProcess:
+        if cmd[1:3] == ["question", "answers"]:
+            return _completed(
+                stdout=json.dumps(
+                    {
+                        "Code": 0,
+                        "Data": {
+                            "Items": [
+                                {
+                                    "ContentType": "answer",
+                                    "ContentToken": "auth_1",
+                                    "Url": "https://www.zhihu.com/question/660045/answer/auth_1",
+                                    "Summary": "一段较长的回答摘要用于测试鉴权报错。",
+                                }
+                            ]
+                        },
+                    },
+                    ensure_ascii=False,
+                )
+            )
+        return _completed(
+            stdout=json.dumps({"ok": False, "error": {"code": "AUTH_REQUIRED"}}),
+            returncode=3,
+        )
+
+    service_auth = SourceService(
+        zhihu_adapter=ZhihuCLIAdapter(cli_cmd=["zhihu-cli"], runner=_auth_failed_search)
+    )
+    with pytest.raises(SourceError) as exc_info:
+        service_auth.load_question_url("https://www.zhihu.com/question/660045")
+    assert exc_info.value.code == SOURCE_ERROR_AUTH
+

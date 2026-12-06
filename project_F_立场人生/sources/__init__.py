@@ -24,6 +24,7 @@ from sources.zhihu_cli import (
     ZhihuCLIAdapter,
     normalize_zhihu_question_url,
     parse_answers_payload,
+    parse_search_payload,
     resolve_zhihu_cli_command,
 )
 
@@ -49,5 +50,6 @@ __all__ = [
     "is_curated_debut_url",
     "normalize_zhihu_question_url",
     "parse_answers_payload",
+    "parse_search_payload",
     "resolve_zhihu_cli_command",
 ]

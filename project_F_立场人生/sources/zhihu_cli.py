@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import json
 import os
 import re
@@ -26,10 +27,60 @@ from sources.models import (
 )
 
 _QUESTION_PATH_RE = re.compile(r"^/question/(\d+)(?:/.*)?$")
+_ANSWER_PATH_RE = re.compile(r"/answer/([A-Za-z0-9_-]+)")
 _HTML_TAG_RE = re.compile(r"<[^>]+>")
 _ALLOWED_ZHIHU_HOSTS = {"www.zhihu.com", "zhihu.com", "m.zhihu.com"}
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent
 _LOCAL_WRAPPER_PATH = _PROJECT_ROOT.parent / "tools" / "zhihu-cli.sh"
+
+
+def extract_question_id_from_url(raw_url: str) -> Optional[str]:
+    """从知乎链接中提取 /question/<数字ID>，非问题链接返回 None。"""
+    cleaned = (raw_url or "").strip()
+    if not cleaned:
+        return None
+    try:
+        parsed = urlsplit(cleaned)
+    except ValueError:
+        return None
+    host = (parsed.hostname or "").lower()
+    if host not in _ALLOWED_ZHIHU_HOSTS:
+        return None
+    match = _QUESTION_PATH_RE.match(parsed.path.rstrip("/") or "/")
+    return match.group(1) if match else None
+
+
+def extract_answer_token_from_url(raw_url: str) -> Optional[str]:
+    """从知乎回答链接中提取 /answer/<token>，无回答编号返回 None。"""
+    cleaned = (raw_url or "").strip()
+    if not cleaned:
+        return None
+    try:
+        parsed = urlsplit(cleaned)
+    except ValueError:
+        return None
+    match = _ANSWER_PATH_RE.search(parsed.path or "")
+    return match.group(1) if match else None
+
+
+def canonicalize_item_dedup_key(raw_url: str, token: str = "") -> str:
+    """生成跨 question answers 与 search zhihu（含 UTM 参数）的去重键。"""
+    ans_token = extract_answer_token_from_url(raw_url)
+    if ans_token:
+        return f"answer:{ans_token}"
+    clean_token = (token or "").strip()
+    if clean_token:
+        return f"token:{clean_token}"
+    cleaned = (raw_url or "").strip()
+    if not cleaned:
+        return ""
+    try:
+        parsed = urlsplit(cleaned)
+        host = (parsed.hostname or "").lower()
+        path = parsed.path.rstrip("/")
+        return f"url:{host}{path}"
+    except ValueError:
+        return f"raw:{cleaned}"
 
 
 def normalize_zhihu_question_url(raw_url: str) -> Tuple[str, str]:
@@ -113,7 +164,15 @@ def resolve_zhihu_cli_command(
 
 def _strip_html(text: str) -> str:
     no_tags = _HTML_TAG_RE.sub("", text)
-    return " ".join(no_tags.split()).strip()
+    unescaped = html.unescape(no_tags)
+    return " ".join(unescaped.split()).strip()
+
+
+def _safe_int(value: Any, default: int = 0) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
 
 
 def _classify_cli_failure(
@@ -231,6 +290,61 @@ def parse_answers_payload(
     return detected_title, evidence
 
 
+def parse_search_payload(payload: Mapping[str, Any]) -> List[Dict[str, Any]]:
+    """将 zhihu-cli search zhihu 响应解析为规范化候选项列表（含 Title/AuthorName/ContentText/Url）。"""
+    if payload.get("ok") is False:
+        raise _classify_cli_failure(6, json.dumps(payload, ensure_ascii=False), "")
+
+    api_code = payload.get("Code")
+    if api_code is not None and api_code != 0:
+        raise _classify_cli_failure(6, json.dumps(payload, ensure_ascii=False), "")
+
+    data = payload.get("Data")
+    if not isinstance(data, Mapping):
+        return []
+
+    raw_items = data.get("Items")
+    if not isinstance(raw_items, list):
+        return []
+
+    parsed: List[Dict[str, Any]] = []
+    for idx, item in enumerate(raw_items, start=1):
+        if not isinstance(item, Mapping):
+            continue
+        title = _strip_html(str(item.get("Title") or ""))
+        content_text = _strip_html(
+            str(item.get("ContentText") or item.get("Content") or "")
+        )
+        url = str(item.get("Url") or "").strip()
+        if not content_text and not title:
+            continue
+
+        author_name = _strip_html(str(item.get("AuthorName") or ""))
+        content_id = str(
+            item.get("ContentID")
+            or item.get("ContentToken")
+            or extract_answer_token_from_url(url)
+            or f"search-{idx}"
+        ).strip()
+        content_type = str(item.get("ContentType") or "").strip().lower()
+        parsed.append(
+            {
+                "title": title or None,
+                "url": url,
+                "content_id": content_id,
+                "content_type": content_type,
+                "author_name": author_name or None,
+                "text": content_text,
+                "kind": EVIDENCE_KIND_EXCERPT if content_text else None,
+                "vote_up_count": _safe_int(item.get("VoteUpCount"), 0),
+                "comment_count": _safe_int(item.get("CommentCount"), 0),
+                "question_id": extract_question_id_from_url(url),
+                "answer_token": extract_answer_token_from_url(url),
+            }
+        )
+    return parsed
+
+
 RunnerFn = Callable[..., subprocess.CompletedProcess]
 
 
@@ -252,13 +366,7 @@ class ZhihuCLIAdapter:
         self._env = dict(env) if env is not None else None
         self._local_wrapper = local_wrapper
 
-    def fetch_question_answers(
-        self,
-        canonical_url: str,
-        *,
-        question_id: str,
-        limit: int = 10,
-    ) -> Tuple[Optional[str], List[Dict[str, Any]]]:
+    def _run_cli_json(self, subargs: Sequence[str]) -> Mapping[str, Any]:
         cmd_prefix = (
             list(self._cli_cmd)
             if self._cli_cmd is not None
@@ -266,14 +374,7 @@ class ZhihuCLIAdapter:
                 self._env, local_wrapper=self._local_wrapper
             )
         )
-        args = cmd_prefix + [
-            "question",
-            "answers",
-            "--question-url",
-            canonical_url,
-            "--limit",
-            str(max(1, min(50, limit))),
-        ]
+        args = cmd_prefix + list(subargs)
         run_env = os.environ.copy() if self._env is None else dict(self._env)
 
         try:
@@ -289,7 +390,7 @@ class ZhihuCLIAdapter:
             raise SourceError(
                 code=SOURCE_ERROR_TIMEOUT,
                 retryable=True,
-                message="调用知乎 CLI 获取回答超时，请稍后重试。",
+                message="调用知乎 CLI 超时，请稍后重试。",
             ) from exc
         except OSError as exc:
             raise SourceError(
@@ -317,9 +418,49 @@ class ZhihuCLIAdapter:
                 retryable=True,
                 message="知乎 CLI 返回了非 JSON 对象结构。",
             )
+        return payload
 
+    def fetch_question_answers(
+        self,
+        canonical_url: str,
+        *,
+        question_id: str,
+        limit: int = 10,
+    ) -> Tuple[Optional[str], List[Dict[str, Any]]]:
+        payload = self._run_cli_json(
+            [
+                "question",
+                "answers",
+                "--question-url",
+                canonical_url,
+                "--limit",
+                str(max(1, min(50, limit))),
+            ]
+        )
         return parse_answers_payload(
             payload,
             canonical_url=canonical_url,
             question_id=question_id,
         )
+
+    def search_zhihu(
+        self,
+        query: str,
+        *,
+        count: int = 10,
+    ) -> List[Dict[str, Any]]:
+        clean_query = " ".join((query or "").split()).strip()
+        if not clean_query:
+            return []
+        clamped = max(1, min(10, count))
+        payload = self._run_cli_json(
+            [
+                "search",
+                "zhihu",
+                "--query",
+                clean_query,
+                "--count",
+                str(clamped),
+            ]
+        )
+        return parse_search_payload(payload)

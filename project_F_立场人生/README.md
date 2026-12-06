@@ -25,9 +25,8 @@ export DEEPSEEK_THINKING="low"
 export OPENAI_API_KEY="<你的 DeepSeek 密钥>"
 export DB_PATH="instance/standpoint.db"
 
-# （可选）导入已通过真模型校验的首演预热成品，让标准首票接近零等待开场
-.venv/bin/python -m storage.seed --file instance/low_pay.json
-.venv/bin/python -m storage.seed --file instance/low_talk.json
+# （可选）启用仓库内置的首演预热成品，让高额彩礼两侧标准空理由首票接近零等待开场
+export PREWARM_SEEDS_DIR="sources/seeds"
 
 # 启动应用（默认启用 SQLite WAL 持久化 + 单后台消费线程）
 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python app.py
@@ -35,7 +34,7 @@ PYTHONDONTWRITEBYTECODE=1 .venv/bin/python app.py
 
 - 打开 <http://127.0.0.1:8000/> 或直达 <http://127.0.0.1:8000/play>，健康检查为 <http://127.0.0.1:8000/healthz>（返回 SQLite WAL 与消费线程状态）。
 - 仅想本地无密钥试看界面样例时，可加 `PREVIEW_MODE=1 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python app.py`；美工素材槽位核验页为 <http://127.0.0.1:8000/play/preview/theater-slots>。
-- 本地 Mac 粘贴陌生知乎链接取材时，服务端会自动优先调用仓库包装器 `../tools/zhihu-cli.sh`；若未配置模型或知乎密钥，页面会优雅展示配置提示而不会白屏。
+- 本地 Mac 粘贴陌生知乎链接取材时，服务端会自动优先调用仓库包装器 `../tools/zhihu-cli.sh`（先调 `question answers`，缺失正文节选或标题时最多补调 1 次 `search zhihu` 合并高赞正文并缓存入 SQLite）；若未配置模型或知乎密钥，页面会优雅展示配置提示而不会白屏。
 
 ## 测试与模型联调
 
@@ -51,9 +50,36 @@ PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:capture -p no:cach
 
 > 注：本机默认 pytest 输出捕获在 `readline` 初始化阶段会崩溃，请始终附带 `-p no:capture -p no:cacheprovider`。
 
-## Docker 构建与 Sealos 国内区部署（方案 A）
+## 云端镜像构建与 Sealos 国内区部署（方案 A · 零本地 Docker）
 
-镜像基于 `python:3.12-slim`，构建时自动校验并安装对应架构的 `zhihu-cli` 至 `/usr/local/bin/zhihu-cli`，并以单工作进程多线程 `gunicorn -w 1 -k gthread --threads 4 -b 0.0.0.0:8000 --timeout 120 app:app` 启动。
+镜像基于 `python:3.12-slim`，构建时自动校验并安装对应架构的 `zhihu-cli` 至 `/usr/local/bin/zhihu-cli`，并已内置 `ENV PREWARM_SEEDS_DIR=/app/sources/seeds`（首次启动自动将首演两侧已校验成品写入 SQLite 预热池），启动命令为 `gunicorn -w 1 -k gthread --threads 4 -b 0.0.0.0:8000 --timeout 120 app:app`。
+
+### 首选：GitHub Actions 自动构建 GHCR 镜像 → Sealos 直接拉取
+
+本机无需安装 Docker，仓库根目录已配置工作流 [build-standpoint-image.yml](../.github/workflows/build-standpoint-image.yml)：
+
+1. **自动产出镜像**：将代码推送到 GitHub `main` 分支（或到仓库 **Actions → Build and Push Standpoint Life Image** 点 **Run workflow** 手动触发），工作流会自动构建 `linux/amd64` 镜像并推送至：
+   - `ghcr.io/<你的GitHub小写用户名>/standpoint-life:latest`
+   - `ghcr.io/<你的GitHub小写用户名>/standpoint-life:sha-<短提交号>`
+2. **设置镜像可读权限（关键）**：首次推送后，在 GitHub 个人主页或仓库右侧进入 **Packages → standpoint-life → Package settings → Change visibility**，将镜像设为 **Public**（若需保持 Private，则在 Sealos 应用管理的镜像配置处填写 GitHub 用户名与具备 `read:packages` 权限的 PAT 凭证）。
+3. **在 Sealos 应用管理（App Launchpad）新建应用**：
+   - **镜像名**：直接填写 `ghcr.io/<你的GitHub小写用户名>/standpoint-life:latest`
+   - **实例数（Replicas）**：**固定为 `1`**（SQLite WAL 持久卷只支持单实例独占挂载）
+   - **容器端口**：`8000`，开启公网 HTTPS 访问
+   - **持久存储（PVC）**：挂载路径 `/app/instance`（建议 `2 GiB`），确保容器重启或更新镜像后数据库与已固定剧本不丢失
+   - **环境变量（仅在 Sealos 网页后台填写，切勿写入仓库）**：
+     - `SECRET_KEY`：固定随机值（`python -c "import secrets; print(secrets.token_hex(32))"`）
+     - `OPENAI_API_KEY`：DeepSeek API Key
+     - `OPENAI_BASE_URL`：`https://api.deepseek.com`
+     - `MODEL_NAME`：`deepseek-flash`
+     - `DEEPSEEK_THINKING`：`low`
+     - `ZHIHU_ACCESS_SECRET`：知乎开放平台 Access Secret
+     - `ZHIHU_CLI_BIN`：`/usr/local/bin/zhihu-cli`
+     - `DB_PATH`：`/app/instance/standpoint.db`
+     - `PREWARM_SEEDS_DIR`：`/app/sources/seeds`（镜像已设为默认，亦可显式填写）
+4. **健康检查与公网验收**：健康检查路径 `/healthz`、端口 `8000`；上线后立即在大陆手机 4G/5G 无痕浏览器与微信内置浏览器复验首演零等待开场与陌生知乎链接取材。
+
+### 备选：本机已安装 Docker 时的本地构建试跑
 
 ```bash
 cd "project_F_立场人生"
@@ -73,26 +99,11 @@ docker run --rm -p 8000:8000 \
   standpoint-life:latest
 ```
 
-### Sealos 公有云中国大陆区配置清单
-
-1. **镜像与实例数**：部署上述镜像，**副本数固定为 `1`**（SQLite WAL 持久卷只支持单实例独占挂载），容器端口 `8000`，开启公网 HTTPS 访问。
-2. **持久存储（PVC）**：挂载存储卷至 `/app/instance`（建议 `2 GiB`），确保容器重启或镜像更新后数据库与已固定剧本不丢失。
-3. **环境变量（在 Sealos 网页后台填写，切勿写入仓库）**：
-   - `SECRET_KEY`：固定随机值（`python -c "import secrets; print(secrets.token_hex(32))"`）
-   - `OPENAI_API_KEY`：DeepSeek API Key
-   - `OPENAI_BASE_URL`：`https://api.deepseek.com`
-   - `MODEL_NAME`：`deepseek-flash`
-   - `DEEPSEEK_THINKING`：`low`
-   - `ZHIHU_ACCESS_SECRET`：知乎开放平台 Access Secret
-   - `ZHIHU_CLI_BIN`：`/usr/local/bin/zhihu-cli`
-   - `DB_PATH`：`/app/instance/standpoint.db`
-4. **健康检查**：路径 `/healthz`，端口 `8000`；部署完成后立即在大陆手机 4G/5G 无痕浏览器与微信内置浏览器实测完整流程。
-
 ## 目录结构
 
 ```text
 app.py                      Flask 入口、SQLite WAL 与后台消费线程装配、/ 与 /healthz
-sources/                    知乎取材：首演 curated 快照、陌生链接规范化、zhihu-cli 适配与缓存
+sources/                    知乎取材（curated 快照、question answers + search zhihu 补全文与缓存）及预置首演种子 sources/seeds/
 storage/                    SQLite WAL 持久层、防重登记、首演缓存复用、预热导入、消费线程与 PlayerBackend
 generation/                 Version 1 Schema、领域与独立复核校验、DeepSeek 客户端与 CLI
 player_web/                 节点视图组装、小剧场素材槽位解析、Flask 蓝图与本地预览样例

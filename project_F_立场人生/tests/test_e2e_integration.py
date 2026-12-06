@@ -309,17 +309,47 @@ def test_e2e_stranger_zhihu_url_upstream_error_empty_gap_and_cached_ready(
 
     def _stub_zhihu_runner(cmd: List[str], **kwargs: Any) -> subprocess.CompletedProcess:
         cli_calls.append(list(cmd))
-        url = cmd[cmd.index("--question-url") + 1]
-        if url.endswith("/404001"):
-            return _completed(
-                stdout=json.dumps({"ok": False, "error": {"code": "TIMEOUT"}}),
-                returncode=5,
-            )
-        if url.endswith("/404002"):
+        if cmd[1:3] == ["question", "answers"]:
+            url = cmd[cmd.index("--question-url") + 1]
+            if url.endswith("/404001"):
+                return _completed(
+                    stdout=json.dumps({"ok": False, "error": {"code": "TIMEOUT"}}),
+                    returncode=5,
+                )
+            if url.endswith("/404002"):
+                return _completed(
+                    stdout=json.dumps(
+                        {"Code": 0, "Data": {"Items": [], "Paging": {"IsEnd": True}}}
+                    ),
+                    returncode=0,
+                )
+            # 模拟知乎开放平台真实 question answers 协议：只返 Summary，不含 Title/AuthorName/ContentText
             return _completed(
                 stdout=json.dumps(
-                    {"Code": 0, "Data": {"Title": "无人作答的冷门问题", "Items": []}}
+                    {
+                        "Code": 0,
+                        "Data": {
+                            "Items": [
+                                {
+                                    "ContentType": "answer",
+                                    "ContentToken": "ans_ot_1",
+                                    "Url": "https://www.zhihu.com/question/404003/answer/ans_ot_1",
+                                    "Summary": "项目旺季加班的调休经常排不出来，年底还作废。",
+                                }
+                            ],
+                            "Paging": {"IsEnd": True, "Totals": 1},
+                        },
+                    },
+                    ensure_ascii=False,
                 ),
+                returncode=0,
+            )
+
+        assert cmd[1:3] == ["search", "zhihu"]
+        query = cmd[cmd.index("--query") + 1]
+        if "404002" in query:
+            return _completed(
+                stdout=json.dumps({"Code": 0, "Data": {"HasMore": False, "Items": []}}),
                 returncode=0,
             )
         return _completed(
@@ -327,14 +357,17 @@ def test_e2e_stranger_zhihu_url_upstream_error_empty_gap_and_cached_ready(
                 {
                     "Code": 0,
                     "Data": {
-                        "Question": {"Title": "公司把周末加班全算调休合理吗？"},
+                        "HasMore": False,
                         "Items": [
                             {
+                                "Title": "公司把<em>周末加班</em>全算调休合理吗？",
                                 "ContentType": "answer",
-                                "ContentToken": "ans_ot_1",
-                                "Url": "https://www.zhihu.com/question/404003/answer/ans_ot_1",
+                                "ContentID": "ans_ot_1",
+                                "ContentText": "<em>项目旺季</em>加班的调休经常排不出来，年底还作废。",
+                                "Url": "https://www.zhihu.com/question/404003/answer/ans_ot_1?utm_psn=e2e",
                                 "AuthorName": "一线开发小周",
-                                "ContentText": "项目旺季加班的调休经常排不出来，年底还作废。",
+                                "VoteUpCount": 240,
+                                "CommentCount": 19,
                             }
                         ],
                     },
@@ -370,13 +403,16 @@ def test_e2e_stranger_zhihu_url_upstream_error_empty_gap_and_cached_ready(
     # 2. 取材成功但无可用正文 -> 正常加载题面，投票后走 insufficient_material（0 次模型调用）
     empty_load = client.post(
         "/play/load-question",
-        data={"question_url": "https://www.zhihu.com/question/404002"},
+        data={
+            "question_url": "https://www.zhihu.com/question/404002",
+            "custom_title": "无人作答的冷门问题404002",
+        },
     )
     assert empty_load.status_code == 303
     empty_ballot = client.get(empty_load.headers["Location"])
     assert empty_ballot.status_code == 200
     empty_html = empty_ballot.get_data(as_text=True)
-    assert "无人作答的冷门问题" in empty_html
+    assert "无人作答的冷门问题404002" in empty_html
     empty_ver = _extract_hidden_input(empty_html, "material_version")
 
     vote_empty = client.post(
@@ -498,3 +534,48 @@ def test_e2e_prewarm_seed_zero_wait_and_retry_error_recovery(tmp_path: Path):
     act1_after_retry = client.get(f"/play/game/{slow_req}/act1")
     assert act1_after_retry.status_code == 200
     assert "体验立场：婚前先给足" in act1_after_retry.get_data(as_text=True)
+
+
+def test_e2e_bundled_debut_seeds_zero_wait_both_sides(tmp_path: Path):
+    """空 SQLite 库启动并加载内置 sources/seeds 后，首演两侧空理由首票均直接秒开 ready。"""
+    db_file = tmp_path / "bundled_seeds.db"
+    unused_model = FakeModelClient([])
+
+    app = create_app(
+        {
+            "TESTING": True,
+            "DB_PATH": str(db_file),
+            "PREWARM_SEEDS_DIR": "sources/seeds",
+        },
+        model_client=unused_model,
+        start_worker=False,
+    )
+
+    for stance_id, expected_role_label in (
+        ("pay_first", "筹办婚事的男方"),
+        ("renegotiate", "婚前筹款男方"),
+    ):
+        client = app.test_client()
+        vote_resp = client.post(
+            "/play/vote",
+            data={"stance_id": stance_id, "reason": ""},
+        )
+        assert vote_resp.status_code == 303
+        req_id = _extract_req_id(vote_resp.headers["Location"])
+
+        wait_resp = client.get(f"/play/waiting/{req_id}")
+        assert wait_resp.status_code == 200
+        assert 'data-initial-status="ready"' in wait_resp.get_data(as_text=True)
+
+        status_json = client.get(f"/play/api/status/{req_id}").get_json()
+        assert status_json["ok"] is True
+        assert status_json["status"] == "ready"
+
+        act1_resp = client.get(f"/play/game/{req_id}/act1")
+        assert act1_resp.status_code == 200
+        act1_html = act1_resp.get_data(as_text=True)
+        assert expected_role_label in act1_html
+        assert "household-male-1" not in act1_html
+
+    assert unused_model.calls == []
+
