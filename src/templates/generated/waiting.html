@@ -5,6 +5,20 @@
 {% include "generated/_preview_banner.html" %}
 {{ render_proscenium(theater, stage_tag="剧场候场", label="正在对齐另一方剧本") }}
 
+{% if not view.is_preview and view.initial_status == 'queued' %}
+  {% set badge_text = "排队候场中" %}
+  {% set headline_text = "正在排队候场，请稍等……" %}
+  {% set phase_text = "当前正在等待后台空出排练位，排到后 AI 将按你的选择实时编排两幕剧目。" %}
+{% elif not view.is_preview and view.initial_status == 'ready' %}
+  {% set badge_text = "剧目已排演就绪" %}
+  {% set headline_text = "幕布即将拉开，马上开演！" %}
+  {% set phase_text = "剧目已准备就绪，正在入场……" %}
+{% else %}
+  {% set badge_text = "AI 正在生成后续剧目" %}
+  {% set headline_text = "演员排练中，请稍等……" %}
+  {% set phase_text = "AI 正在根据你的选择编排并复核两幕剧目，完成后将自动开演。" %}
+{% endif %}
+
 <section class="card">
   <div class="ticket-card-head">
     <div>
@@ -36,15 +50,13 @@
     <div class="waiting-status-head">
       <span class="waiting-status-badge">
         <span class="thinking-dot" aria-hidden="true"></span>
-        <span>AI 正在生成后续剧目</span>
+        <span data-waiting-badge>{{ badge_text }}</span>
       </span>
-      <span class="waiting-elapsed" data-waiting-elapsed>已候场 00 秒 · 预计约 30 秒</span>
+      <span class="waiting-elapsed" data-waiting-elapsed>已候场 00 秒</span>
     </div>
 
-    <p class="waiting-rehearsal-title" data-waiting-headline>演员排练中，请稍等……</p>
-    <p class="waiting-lead" data-waiting-phase>
-      AI 正在根据你的选择生成后续剧目，大约需要半分钟，马上开演。
-    </p>
+    <p class="waiting-rehearsal-title" data-waiting-headline>{{ headline_text }}</p>
+    <p class="waiting-lead" data-waiting-phase>{{ phase_text }}</p>
 
     <p class="waiting-overtime" data-waiting-overtime hidden>
       本场排练稍久，仍在正常准备中，也可点击下方按钮手动刷新。

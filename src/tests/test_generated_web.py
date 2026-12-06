@@ -88,6 +88,7 @@ def test_static_css_and_ballot_page_render_cleanly():
     assert "婚前先给足" in html
     assert "先重新谈金额和安排" in html
     assert "我这样选，是因为……" in html
+    assert "首演理由留空即可开演；填写后，AI 会按你的困惑重新编排" in html
 
 
 def test_blank_reason_submission_and_invalid_vote_handling():
@@ -115,10 +116,12 @@ def test_blank_reason_submission_and_invalid_vote_handling():
     assert f"/play/api/status/{req_id}" in wait_html
     assert "AI 正在生成后续剧目" in wait_html
     assert "演员排练中，请稍等……" in wait_html
-    assert "AI 正在根据你的选择生成后续剧目" in wait_html
+    assert "AI 正在根据你的选择编排并复核两幕剧目" in wait_html
     assert "请勿关闭页面，开演后后续幕次将直接切换，刷新也不会重复生成" in wait_html
     assert 'data-is-preview="1"' in wait_html
-    assert "已候场 00 秒 · 预计约 30 秒" in wait_html
+    assert "已候场 00 秒" in wait_html
+    assert "预计约 30 秒" not in wait_html
+    assert "半分钟" not in wait_html
     assert "本场排练稍久，仍在正常准备中" in wait_html
     assert "两幕与 4 条路径" not in wait_html
 
@@ -133,7 +136,7 @@ def test_waiting_page_real_mode_pending_and_terminal_transition():
         is_preview = False
 
         def __init__(self) -> None:
-            self.status = "pending"
+            self.status = "queued"
             self.ready_payload = build_preview_ready_payload(
                 stance_id="pay_first", request_id="real_req_01"
             )
@@ -147,8 +150,8 @@ def test_waiting_page_real_mode_pending_and_terminal_transition():
         def get_submission(self, req_id: str):
             if req_id != "real_req_01":
                 return None
-            if self.status == "pending":
-                outcome = {"status": "pending"}
+            if self.status in ("queued", "running", "pending"):
+                outcome = {"status": self.status}
                 sources_by_id = {}
             else:
                 outcome = self.ready_payload
@@ -182,20 +185,32 @@ def test_waiting_page_real_mode_pending_and_terminal_transition():
 
     client = app.test_client()
 
+    # queued 态明确展示排队状态，且不含固定预估秒数
     wait_resp = client.get("/play/waiting/real_req_01")
     assert wait_resp.status_code == 200
     wait_html = wait_resp.get_data(as_text=True)
     assert 'data-is-preview="0"' in wait_html
+    assert 'data-initial-status="queued"' in wait_html
     assert 'data-poll-url="/play/api/status/real_req_01"' in wait_html
     assert 'data-ready-transition-slot="enter_act1"' in wait_html
+    assert "排队候场中" in wait_html
+    assert "正在排队候场，请稍等……" in wait_html
+    assert "预计约 30 秒" not in wait_html
+    assert "半分钟" not in wait_html
     assert "刷新查看生成进度" in wait_html
 
-    pending_status = client.get("/play/api/status/real_req_01").get_json()
-    assert pending_status["ok"] is True
-    assert pending_status["status"] == "pending"
-    assert pending_status["next_url"].endswith("/play/waiting/real_req_01")
+    queued_status = client.get("/play/api/status/real_req_01").get_json()
+    assert queued_status["ok"] is True
+    assert queued_status["status"] == "queued"
+    assert queued_status["next_url"].endswith("/play/waiting/real_req_01")
 
-    # 仍在 pending 时手动点结果入口，安全回跳等待页而非崩溃
+    # 切入 running 态区分排队与生成
+    backend.status = "running"
+    running_html = client.get("/play/waiting/real_req_01").get_data(as_text=True)
+    assert "AI 正在生成后续剧目" in running_html
+    assert "演员排练中，请稍等……" in running_html
+
+    # 仍在 running 时手动点结果入口，安全回跳等待页而非崩溃
     still_waiting = client.get("/play/result/real_req_01")
     assert still_waiting.status_code == 302
     assert still_waiting.headers["Location"].endswith("/play/waiting/real_req_01")

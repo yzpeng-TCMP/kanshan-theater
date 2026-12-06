@@ -185,7 +185,10 @@ def test_e2e_vote_waiting_idempotency_isolation_and_process_restart(tmp_path: Pa
     ballot_html = ballot_resp.get_data(as_text=True)
     assert "测试样例预览（未实时调用模型）" not in ballot_html
     assert "首演已核材料 · 5 条出处" in ballot_html
-    assert "带入其他知乎问题" in ballot_html
+    assert "带入一个有明确分歧的知乎问题" in ballot_html
+    assert "粘贴任意知乎问题" not in ballot_html
+    # 空库未导入预热种子时，不应承诺“首演理由留空即可开演”
+    assert "首演理由留空即可开演" not in ballot_html
     token = _extract_hidden_input(ballot_html, "submission_token")
     material_version = _extract_hidden_input(ballot_html, "material_version")
 
@@ -448,6 +451,8 @@ def test_e2e_stranger_zhihu_url_upstream_error_empty_gap_and_cached_ready(
     ok_html = ok_ballot.get_data(as_text=True)
     assert "公司把周末加班全算调休合理吗？" in ok_html
     assert "已缓存" in ok_html
+    # 陌生在线知乎问题不承诺首演即时开演
+    assert "首演理由留空即可开演" not in ok_html
     ok_ver = _extract_hidden_input(ok_html, "material_version")
 
     vote_ok = client.post(
@@ -553,6 +558,8 @@ def test_e2e_bundled_debut_seeds_zero_wait_both_sides(tmp_path: Path):
 
     # 1. 婚前先给足 -> 男方筹款（e1）四条路径完整核验
     client_pay = app.test_client()
+    debut_ballot = client_pay.get("/play").get_data(as_text=True)
+    assert "首演理由留空即可开演；填写后，AI 会按你的困惑重新编排" in debut_ballot
     vote_pay = client_pay.post(
         "/play/vote", data={"stance_id": "pay_first", "reason": ""}
     )

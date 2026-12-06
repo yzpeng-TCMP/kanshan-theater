@@ -199,6 +199,29 @@ class SQLiteRepository:
         finally:
             conn.close()
 
+    def has_prewarmed_for_stances(
+        self,
+        material_version: str,
+        stance_ids: Sequence[str],
+    ) -> bool:
+        """检查指定材料版本的每个立场是否均已有可用的空理由预热成品。"""
+        expected = {sid for sid in stance_ids if sid}
+        if not expected:
+            return False
+        conn = self._connect()
+        try:
+            rows = conn.execute(
+                """
+                SELECT DISTINCT stance_id FROM fixed_games
+                WHERE material_version = ? AND reason_is_empty = 1
+                """,
+                (material_version,),
+            ).fetchall()
+            available = {row["stance_id"] for row in rows}
+            return expected.issubset(available)
+        finally:
+            conn.close()
+
     def register_vote_request(
         self,
         *,

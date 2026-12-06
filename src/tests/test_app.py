@@ -27,6 +27,7 @@ def test_healthz_and_index_sqlite_default(tmp_path: Path):
     assert "theater-mode" in html
     assert "cover_capsule.png" in html
     assert "分歧总是存在的，但人们从未放弃过互相理解的尝试" in html
+    assert "支持带入有明确分歧的知乎问题" in html
     assert "进入小剧场开始体验" in html
 
     css = client.get("/static/style.css")

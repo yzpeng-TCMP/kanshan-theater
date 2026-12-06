@@ -214,12 +214,15 @@ def create_generated_blueprint(
         getter = getattr(store, "get_ballot_snapshot", None)
         if callable(getter):
             snap = getter(material_version)
+            prewarm_checker = getattr(store, "has_prewarmed_debut", None)
+            has_prewarmed = bool(prewarm_checker(snap)) if callable(prewarm_checker) else False
             return {
                 "question": snap.question,
                 "material_version": snap.material_version,
                 "source_mode": snap.source_mode,
                 "evidence_count": len(snap.evidence),
                 "cache_hit": bool(snap.cache_hit),
+                "has_prewarmed_debut": has_prewarmed,
             }
         return {
             "question": store.get_ballot_question(),
@@ -227,6 +230,7 @@ def create_generated_blueprint(
             "source_mode": "curated",
             "evidence_count": 5,
             "cache_hit": True,
+            "has_prewarmed_debut": bool(store.is_preview),
         }
 
     def _call_register_vote(
@@ -267,6 +271,7 @@ def create_generated_blueprint(
             source_mode=snap_info["source_mode"],
             evidence_count=snap_info["evidence_count"],
             cache_hit=snap_info["cache_hit"],
+            has_prewarmed_debut=snap_info["has_prewarmed_debut"],
             submission_token=uuid4().hex,
             can_import_url=callable(getattr(store, "load_question_url", None)),
         )
@@ -297,6 +302,7 @@ def create_generated_blueprint(
                 source_mode=snap_info["source_mode"],
                 evidence_count=snap_info["evidence_count"],
                 cache_hit=snap_info["cache_hit"],
+                has_prewarmed_debut=snap_info["has_prewarmed_debut"],
                 submission_token=uuid4().hex,
                 can_import_url=True,
                 import_url_value=raw_url,
@@ -350,6 +356,7 @@ def create_generated_blueprint(
                 source_mode=snap_info["source_mode"],
                 evidence_count=snap_info["evidence_count"],
                 cache_hit=snap_info["cache_hit"],
+                has_prewarmed_debut=snap_info["has_prewarmed_debut"],
                 submission_token=submission_token or uuid4().hex,
                 can_import_url=callable(getattr(store, "load_question_url", None)),
             )
@@ -385,6 +392,7 @@ def create_generated_blueprint(
                     source_mode=snap_info["source_mode"],
                     evidence_count=snap_info["evidence_count"],
                     cache_hit=snap_info["cache_hit"],
+                    has_prewarmed_debut=snap_info["has_prewarmed_debut"],
                     submission_token=uuid4().hex,
                     can_import_url=callable(getattr(store, "load_question_url", None)),
                 )

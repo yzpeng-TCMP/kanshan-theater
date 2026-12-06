@@ -39,6 +39,9 @@ def test_default_theater_assets_and_static_files():
     js_text = js_resp.get_data(as_text=True)
     assert "data-transition-slot" in js_text
     assert "initWaitingMonitor" in js_text
+    assert "applyWaitingStatus" in js_text
+    assert "排队候场中" in js_text
+    assert "预计约 30 秒" not in js_text
     assert "POLL_INTERVAL_MS = 2500" in js_text
     assert "幕布即将拉开，马上开演！" in js_text
     assert "insufficient_material" in js_text

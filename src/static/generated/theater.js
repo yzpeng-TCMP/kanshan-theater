@@ -209,6 +209,7 @@
     var box = document.querySelector('[data-waiting-monitor]');
     if (!box) return;
 
+    var badgeEl = box.querySelector('[data-waiting-badge]');
     var elapsedEl = box.querySelector('[data-waiting-elapsed]');
     var headlineEl = box.querySelector('[data-waiting-headline]');
     var phaseEl = box.querySelector('[data-waiting-phase]');
@@ -237,13 +238,31 @@
       return sec < 10 ? '0' + sec : String(sec);
     }
 
+    function applyWaitingStatus(status) {
+      if (isPreview) return;
+      if (status === 'queued') {
+        if (badgeEl) badgeEl.textContent = '排队候场中';
+        if (headlineEl) headlineEl.textContent = '正在排队候场，请稍等……';
+        if (phaseEl) {
+          phaseEl.textContent =
+            '当前正在等待后台空出排练位，排到后 AI 将按你的选择实时编排两幕剧目。';
+        }
+      } else if (status === 'running') {
+        if (badgeEl) badgeEl.textContent = 'AI 正在生成后续剧目';
+        if (headlineEl) headlineEl.textContent = '演员排练中，请稍等……';
+        if (phaseEl) {
+          phaseEl.textContent =
+            'AI 正在根据你的选择编排并复核两幕剧目，完成后将自动开演。';
+        }
+      }
+    }
+
     function renderWaitingProgress() {
       if (stopped) return;
       var elapsedSec = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
 
       if (elapsedEl) {
-        elapsedEl.textContent =
-          '已候场 ' + formatTwoDigits(elapsedSec) + ' 秒 · 预计约 30 秒';
+        elapsedEl.textContent = '已候场 ' + formatTwoDigits(elapsedSec) + ' 秒';
       }
       if (overtimeEl) {
         if (elapsedSec >= 45) {
@@ -316,6 +335,9 @@
             navigateWithStatus(data.status, data.next_url || fallbackResultUrl);
             return;
           }
+          if (data && data.ok === true && data.status) {
+            applyWaitingStatus(data.status);
+          }
           scheduleNextPoll();
         })
         .catch(function () {
@@ -329,6 +351,7 @@
       stopped = false;
       inFlight = false;
       startedAt = Date.now();
+      applyWaitingStatus(initialStatus);
       renderWaitingProgress();
       elapsedTimer = window.setInterval(renderWaitingProgress, 1000);
       if (!isPreview && pollUrl) {

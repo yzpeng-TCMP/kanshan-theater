@@ -8,7 +8,7 @@ from uuid import uuid4
 from flask import session
 
 from player_web.blueprint import PreviewSubmission
-from sources.models import MaterialSnapshot
+from sources.models import MaterialSnapshot, SOURCE_MODE_CURATED
 from sources.service import SourceService
 from storage.repository import SQLiteRepository
 from storage.worker import GenerationWorker
@@ -54,6 +54,14 @@ class SQLitePlayerBackend:
             if found is not None:
                 return found
         return self.source_service.get_debut_snapshot()
+
+    def has_prewarmed_debut(self, snapshot: MaterialSnapshot) -> bool:
+        if snapshot.source_mode != SOURCE_MODE_CURATED:
+            return False
+        stance_ids = [s["id"] for s in snapshot.question.get("stances", ())]
+        return self.repository.has_prewarmed_for_stances(
+            snapshot.material_version, stance_ids
+        )
 
     def load_question_url(
         self,

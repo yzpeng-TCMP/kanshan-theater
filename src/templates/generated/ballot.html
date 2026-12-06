@@ -56,11 +56,18 @@
     {% endfor %}
 
     <label class="field">
-      <span>我这样选，是因为……（选填，留空可直接提交）</span>
+      <span>
+        我这样选，是因为……（选填）
+      </span>
+      {% if view.has_prewarmed_debut %}
+        <small class="hint">首演理由留空即可开演；填写后，AI 会按你的困惑重新编排。</small>
+      {% else %}
+        <small class="hint">可留空直接提交；提交后将由 AI 为当前问题实时编排两幕。</small>
+      {% endif %}
       <textarea
         name="reason"
         rows="3"
-        placeholder="可写下你最在意的一点，或直接留空进入对方视角"
+        placeholder="{% if view.has_prewarmed_debut %}首演理由留空即可开演；填写后，AI 会按你的困惑重新编排{% else %}可写下你最在意的一点，或留空直接提交{% endif %}"
       >{{ view.reason_text }}</textarea>
     </label>
 
@@ -89,8 +96,8 @@
 {{ render_stage_divider(theater) }}
 
 <section class="card">
-  <h2>带入其他知乎问题</h2>
-  <p class="hint">粘贴任意知乎问题链接，服务端将通过知乎开放平台取材并缓存同题快照。</p>
+  <h2>带入一个有明确分歧的知乎问题</h2>
+  <p class="hint">粘贴一个有明确正反分歧的知乎问题链接（如「是否应该……」「……过分吗」），服务端将通过知乎开放平台取材并缓存同题快照。</p>
   {% if view.source_error %}
     <div class="flash" role="alert">
       <p><strong>取材未完成（{{ view.source_error.code }}）：</strong>{{ view.source_error.message }}</p>
